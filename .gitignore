@@ -1,1 +1,17 @@
 Ideas for paper.md
+
+# Local virtual environments and Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large cached weights or raw activation tensors
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.npz
+results/tmp/
