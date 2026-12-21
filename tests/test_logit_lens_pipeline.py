@@ -214,12 +214,12 @@ def test_end_to_end_nnsight_logit_lens_and_visuals(tmp_path: Path):
     assert len(puzzles) >= 20
 
     tokenizer = _MockTokenizer()
-    hf_model = _MockHybridCausalLM(vocab_size=64, d_model=32, n_layers=8)
+    hf_model = _MockHybridCausalLM(vocab_size=64, d_model=32, n_layers=32)
     model_info = wrap_existing_model(hf_model, tokenizer, model_id="mock-qwen3.5-hybrid")
 
-    assert model_info.n_layers == 8
-    assert model_info.full_attn_layers == [3, 7]
-    assert model_info.linear_attn_layers == [0, 1, 2, 4, 5, 6]
+    assert model_info.n_layers == 32
+    assert model_info.full_attn_layers == [3, 7, 11, 15, 19, 23, 27, 31]
+    assert len(model_info.linear_attn_layers) == 24
 
     yes_no = resolve_yes_no_tokens(tokenizer, assistant_prefill="Answer:")
     assert yes_no.yes_primary_str == " yes"

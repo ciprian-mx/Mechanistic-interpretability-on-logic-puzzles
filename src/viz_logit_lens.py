@@ -550,9 +550,11 @@ def plot_depth_vs_layer_heatmap(
         cmap="RdYlGn",
         vmin=0,
         vmax=100,
+        xticklabels=x_labels,
+        yticklabels=True,
         cbar_kws={"label": "Accuracy (%)"},
     )
-    ax1.set_xticklabels(x_labels, rotation=90, fontsize=7.5)
+    ax1.tick_params(axis="x", labelrotation=90, labelsize=7.5)
     ax1.set_xlabel("Decoder Layer (* = Full Attention)")
     ax1.set_ylabel("Graph Depth Bin")
     ax1.set_title("A. Accuracy Heatmap: Depth × Layer")
@@ -572,9 +574,11 @@ def plot_depth_vs_layer_heatmap(
         center=0.0,
         vmin=-vmax,
         vmax=vmax,
+        xticklabels=x_labels,
+        yticklabels=True,
         cbar_kws={"label": "Signed Margin (+ = toward truth)"},
     )
-    ax2.set_xticklabels(x_labels, rotation=90, fontsize=7.5)
+    ax2.tick_params(axis="x", labelrotation=90, labelsize=7.5)
     ax2.set_xlabel("Decoder Layer (* = Full Attention)")
     ax2.set_ylabel("")
     ax2.set_title("B. Signed Logit Margin: Depth × Layer")
