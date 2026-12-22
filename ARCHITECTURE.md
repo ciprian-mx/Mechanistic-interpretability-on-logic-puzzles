@@ -145,10 +145,15 @@ Every notebook starts with the same setup cell: it connects Drive, downloads the
 | 2026-12-22 | Use ready-made J and J++ lenses next to the plain lens | No training, and not fitted to the model's answers on our puzzles |
 | 2026-12-22 | Test logic only on matched prompts that differ in one name, with a placebo | Sentence order alone moves the answer more than the logic does |
 | 2026-12-22 | Pin `transformers` 5.27.1 and `nnsight` 0.8.4 | Repeatable runs; the main branch changes daily |
+| 2026-12-22 | Three steps in a row prove multi-step reasoning, two do not | The pilot of Experiment 02 showed a push toward "yes" at every later step, right or wrong |
+| 2026-12-22 | Also test how much the story itself still counts | Stories lean both ways, so a real reaction to an accusation can cancel out in the average |
+| 2026-12-22 | Let somebody also say something harmless about the main witness | An accusation repeats his name as well; without this control the two cannot be told apart |
+| 2026-12-22 | A full run never reuses the pilot's families | The pilot suggests what to test, so it cannot be part of the test |
  
 ## 8. Open items
  
-- [ ] Run Experiment 02, pilot first, then full.
+- [x] Pilot of Experiment 02 (22 Dec 2026).
+- [ ] Full run of Experiment 02.
 - [ ] After the full run, copy the model commit from `run_info.json` into `model_revision` (and the lens commit into `lens_revision`) to pin them for the paper.
 - [ ] Check whether `flash-linear-attention` / `causal-conv1d` install on Colab. Without them the model runs correctly but slower.
 - [ ] Decide with supervisor on the `Qwen/Qwen3-4B` control model. J and J++ lenses exist for it too.

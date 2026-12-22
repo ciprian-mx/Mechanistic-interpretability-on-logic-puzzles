@@ -3,6 +3,10 @@
 All heatmaps show the same score: the share of matched pairs that move the right way
 (50% = coin flip, blue = right, red = wrong). A dot marks a cell that stays significant,
 in either direction, after correcting for all cells that were tested together.
+
+How to read them: the right direction changes from row to row. So rows that alternate
+between blue and red mean a push that always goes one way. Only neighbouring rows that are
+both blue mean logic.
 """
 
 from __future__ import annotations
@@ -87,6 +91,72 @@ def plot_answers_by_depth(table: pd.DataFrame, steps: pd.DataFrame, model_id: st
     return fig
 
 
+def plot_story_weight(
+    story: pd.DataFrame, control: pd.DataFrame | None = None, by_layer: pd.DataFrame | None = None
+) -> plt.Figure:
+    """Figure 2: does the story count less once its witness is accused?
+
+    Left: how much of the story's own lean is left in the answer. The signs on top show where
+    the logic would move the blue point, seen from the grey one (= means nowhere). A sign is
+    blue if this clearly happened, red if something else clearly happened, and grey if there
+    was no clear change. The first column is the control: a harmless remark instead of an
+    accusation. Right: the same change, read by each lens at each layer, for the first two steps.
+    """
+    use_style()
+    n_panels = 1 if by_layer is None else 3
+    widths = [1.4, 1, 1][:n_panels]
+    fig, axes = plt.subplots(
+        1, n_panels, figsize=(6.5 + 4.6 * (n_panels - 1), 4.8), squeeze=False, width_ratios=widths
+    )
+    ax = axes[0, 0]
+    if control is not None:
+        remark = control.loc[["harmless remark"]]
+        changed = remark["lost_p"] < 0.05
+        remark = remark.assign(step="harmless\nremark", should="stay", follows=False, wrong_way=changed)
+        story = pd.concat([remark, story], ignore_index=True)
+        ax.axvline(0.5, color=PALETTE["chance"], linewidth=1, linestyle=":")
+    x = np.arange(len(story))
+    for shift, name, color, marker, label in (
+        (-0.12, "placebo", "#8c8c8c", "o", "the new sentence is about an irrelevant speaker"),
+        (0.12, "deeper", "#2166ac", "s", "the new sentence is about the chain"),
+    ):
+        ax.vlines(x + shift, story[f"{name}_low"], story[f"{name}_high"], color=color, linewidth=1.4)
+        ax.scatter(
+            x + shift, story[name], s=60, color=color, marker=marker, edgecolor="black", zorder=3, label=label
+        )
+    top = max(1.0, story[["placebo_high", "deeper_high"]].to_numpy().max()) + 0.12
+    colors = np.select([story["follows"], story["wrong_way"]], ["#2166ac", "#b2182b"], "#a6a6a6")
+    for place, should, color in zip(x, story["should"], colors):
+        sign = {"fall": "↓", "recover": "↑", "stay": "="}[should]
+        ax.text(place, top, sign, ha="center", va="center", fontsize=16, weight="bold", color=color)
+    ax.axhline(0, color=PALETTE["chance"], linewidth=1)
+    ax.set_xticks(x, story["step"])
+    ax.set(
+        ylim=(min(0.0, story[["placebo_low", "deeper_low"]].to_numpy().min()) - 0.08, top + 0.1),
+        xlim=(-0.5, len(story) - 0.5),
+        xlabel="Step (one more accuser)",
+        ylabel="Share of the story's own lean that is left",
+        title="In the answer. On top: where the logic moves blue",
+    )
+    legend_below(ax, columns=1, gap=0.16 if control is None else 0.22)
+    if by_layer is not None:
+        colors = ("#6b6b6b", "#2b5c8f", "#c2217c", "#d95f02")
+        axes[0, 2].sharey(axes[0, 1])  # one scale, so that a tiny change looks tiny
+        for ax, step in zip(axes[0, 1:], STEPS):
+            for (lens, rows), color in zip(
+                by_layer[by_layer["step"] == step].groupby("lens", sort=False), colors
+            ):
+                ax.plot(rows["layer"], rows["change"], color=color, linewidth=2, label=f"{lens} lens")
+                clear = rows[rows["significant"]]
+                ax.scatter(clear["layer"], clear["change"], s=26, color=color, edgecolor="black", zorder=3)
+            ax.axhline(0, color=PALETTE["chance"], linestyle="--")
+            layer_axis(ax, by_layer["layer"].nunique())
+            ax.set(title=f"Step {step}, layer by layer", ylabel="Change (above 0 = the right way)")
+            legend_below(ax)
+    fig.suptitle("Does the story count less once its witness is accused?")
+    return fig
+
+
 def _grid(table: pd.DataFrame, rows: str, columns: str, value: str) -> np.ndarray:
     wide = table.pivot(index=rows, columns=columns, values=value)
     return wide.reindex(index=table[rows].drop_duplicates()).to_numpy()
@@ -95,7 +165,7 @@ def _grid(table: pd.DataFrame, rows: str, columns: str, value: str) -> np.ndarra
 def plot_steps_by_layer(
     layers: pd.DataFrame, title: str = "Lens readings at the answer position"
 ) -> plt.Figure:
-    """Figure 2: at which layer does each step appear? One panel per lens.
+    """Figure 3: at which layer does each step appear? One panel per lens.
 
     Step-by-step reasoning would show a staircase: each step turns blue further right.
     """
@@ -122,7 +192,7 @@ def plot_steps_by_layer(
 
 
 def plot_tail_maps(maps: Sequence[pd.DataFrame], tail_tokens: Sequence[str]) -> plt.Figure:
-    """Figure 3: at which token and layer is a step readable, from the question to the answer?"""
+    """Figure 4: at which token and layer is a step readable, from the question to the answer?"""
     use_style()
     fig, axes = plt.subplots(1, len(maps), figsize=(7.2 * len(maps), 6.5), sharey=True, squeeze=False)
     for ax, table in zip(axes[0], maps):
@@ -150,7 +220,10 @@ def plot_tail_maps(maps: Sequence[pd.DataFrame], tail_tokens: Sequence[str]) -> 
 
 
 def plot_witness_maps(table: pd.DataFrame) -> plt.Figure:
-    """Figure 4: does a new accusation travel down the chain, one witness per few layers?"""
+    """Figure 5: does a new accusation travel down the chain, one witness per few layers?
+
+    Stripes (one row blue, the next one red) are the echo of an accusation, not tracking.
+    """
     use_style()
     pairs = list(table["words"].unique())
     fig, axes = plt.subplots(1, len(pairs), figsize=(5.2 * len(pairs), 3.4), sharey=True, squeeze=False)
@@ -171,8 +244,12 @@ def plot_witness_maps(table: pd.DataFrame) -> plt.Figure:
 
 
 def plot_quick_vs_free(table: pd.DataFrame, free: pd.DataFrame) -> plt.Figure:
-    """Figure 5: the same prompts, answered at once and after writing freely."""
+    """Figure 6: the same prompts, answered at once and after writing freely.
+
+    Replies that were cut off are left out on both sides.
+    """
     use_style()
+    free = free.dropna(subset=["correct"])
     same = table[table["id"].isin(free["id"])]
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
     for frame, label, marker, color in (
@@ -184,7 +261,7 @@ def plot_quick_vs_free(table: pd.DataFrame, free: pd.DataFrame) -> plt.Figure:
     ax.axhline(50, color=PALETTE["chance"], linestyle="--", label="coin flip")
     ax.set_xticks(sorted(free["depth"].unique()))
     ax.set(ylim=(0, 104), xlabel="Depth of the chain", ylabel="Correct (%)")
-    ax.set_title(f"Can the model solve the chain at all? ({len(free)} prompts)")
+    ax.set_title(f"Can the model solve the chain at all? ({len(free)} finished replies)")
     legend_below(ax)
     return fig
 

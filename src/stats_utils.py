@@ -168,6 +168,47 @@ def sign_flip_test(effects: np.ndarray, n_perm: int = 5000, seed: int = 0) -> Si
     )
 
 
+@dataclass(frozen=True)
+class SlopeResult:
+    """Outcome of ``slope_test``; the arrays have one entry per test."""
+
+    slope: np.ndarray  # change of the effect per unit of x
+    p: np.ndarray  # corrected for the number of tests
+
+
+def slope_test(x: np.ndarray, effects: np.ndarray, n_perm: int = 5000, seed: int = 0) -> SlopeResult:
+    """Test whether each effect depends on ``x``, a number that every family has.
+
+    ``effects`` is ``[n_families, ...]``. If an effect has nothing to do with ``x``, the
+    values of ``x`` could just as well belong to other families. So they are shuffled, and
+    every correlation is compared with the strongest one that any of the tests reaches by
+    chance. The p-values are therefore already corrected for the number of tests.
+    """
+    x, effects = np.asarray(x, dtype=float), np.asarray(effects, dtype=float)
+    n, shape = len(effects), effects.shape[1:]
+    if n < 3:
+        raise ValueError("Need at least three families for a slope.")
+    x = x - x.mean()
+    flat = effects.reshape(n, -1)
+    flat = flat - flat.mean(axis=0)
+    if x @ x < 1e-12:
+        return SlopeResult(np.zeros(shape), np.ones(shape))
+    size = np.sqrt((flat**2).sum(axis=0))
+
+    def strength(rows: np.ndarray) -> np.ndarray:
+        """|correlation|, up to a constant that is the same for every shuffle."""
+        product = np.abs(rows @ flat)
+        return np.divide(product, size, out=np.zeros_like(product), where=size > 1e-12)
+
+    rng = np.random.default_rng(seed)
+    chance = np.sort(strength(np.stack([rng.permutation(x) for _ in range(n_perm)])).max(axis=1))
+    n_as_large = n_perm - np.searchsorted(chance, strength(x) - 1e-9, side="left")
+    return SlopeResult(
+        slope=(x @ flat / (x @ x)).reshape(shape),
+        p=((n_as_large + 1) / (n_perm + 1)).reshape(shape),
+    )
+
+
 def first_lasting(flags: Sequence[bool], min_run: int = 3) -> int | None:
     """Index of the first True that lasts for ``min_run`` places, or until the end; else None."""
     run = 0

@@ -19,7 +19,7 @@ from fakes import make_tokenizer  # noqa: E402
 from src.model_utils import LoadedModelInfo, wrap_existing_model  # noqa: E402
 from src.part_data import ParsedPuzzle, load_part_jsonl  # noqa: E402
 from src.prompts import resolve_yes_no_tokens  # noqa: E402
-from src.sweep_puzzles import SweepPrompt, build_depth_sweep, one_token_names  # noqa: E402
+from src.sweep_puzzles import REMARKS, SweepPrompt, build_depth_sweep, one_token_names  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -29,7 +29,8 @@ def all_puzzles() -> list[ParsedPuzzle]:
 
 @pytest.fixture(scope="session")
 def tokenizer(all_puzzles):
-    return make_tokenizer([puzzle.binary_prompt for puzzle in all_puzzles])
+    remarks = [f" is {remark}" for remark in REMARKS]
+    return make_tokenizer([*(puzzle.binary_prompt for puzzle in all_puzzles), *remarks])
 
 
 @pytest.fixture(scope="session")

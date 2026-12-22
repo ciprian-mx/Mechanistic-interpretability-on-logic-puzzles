@@ -222,17 +222,25 @@ def words_by_layer(
 def run_free_answers(
     model_info: LoadedModelInfo,
     prompts: Sequence[SweepPrompt],
-    max_new_tokens: int = 400,
+    max_new_tokens: int = 1500,
     batch_size: int = 24,
     show_progress: bool = True,
 ) -> pd.DataFrame:
-    """Ask the same prompts without forcing a quick answer, so the model may reason in words."""
+    """Ask the same prompts without forcing a quick answer, so the model may reason in words.
+
+    ``correct`` is empty for replies that were cut off before they gave an answer. Counting
+    them as wrong would punish long chains, which need longer replies.
+    """
     chats = [
         format_binary_chat_prompt(model_info.tokenizer, p.text, enable_thinking=False, assistant_prefill="")
         for p in prompts
     ]
     replies = write_replies(model_info, chats, max_new_tokens, batch_size, show_progress)
     answers = [parse_final_answer(text) for text, _ in replies]
+    correct = [
+        float(answer == p.puzzle.binary_label) if answer or finished else np.nan
+        for answer, (_, finished), p in zip(answers, replies, prompts)
+    ]
     return pd.DataFrame(
         {
             "id": [p.puzzle.id for p in prompts],
@@ -243,7 +251,7 @@ def run_free_answers(
             "correct_answer": [p.puzzle.binary_label for p in prompts],
             "free_answer": [answer or "none" for answer in answers],
             "finished": [finished for _, finished in replies],
-            "correct": [int(a == p.puzzle.binary_label) for a, p in zip(answers, prompts)],
+            "correct": correct,
             "reply": [text for text, _ in replies],
         }
     )

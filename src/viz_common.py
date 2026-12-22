@@ -104,9 +104,12 @@ def layer_axis(ax: plt.Axes, n_layers: int, every: int = 4) -> None:
     ax.set_xlabel("Layer")
 
 
-def legend_below(ax: plt.Axes, columns: int = 3, **options) -> None:
-    """Put the legend under the plot, where it can never cover the data."""
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncols=columns, columnspacing=1.2, **options)
+def legend_below(ax: plt.Axes, columns: int = 3, gap: float = 0.16, **options) -> None:
+    """Put the legend under the plot, where it can never cover the data.
+
+    ``gap`` is the room for the axis labels, as a share of the plot's height.
+    """
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -gap), ncols=columns, columnspacing=1.2, **options)
 
 
 def percent_heatmap(

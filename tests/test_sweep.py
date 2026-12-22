@@ -14,22 +14,33 @@ from src.model_utils import wrap_existing_model
 from src.part_data import build_puzzle
 from src.sweep_analysis import (
     STEPS,
+    accusation_counts,
     answer_steps,
     classify,
     first_layers,
     layer_steps,
+    one_way_push,
+    proven_steps,
     reach,
+    remark_control,
+    story_weight,
+    story_weight_by_layer,
     tail_map,
+    tracked_layers,
     verdict,
     witness_steps,
 )
 from src.sweep_puzzles import (
     ANSWER_FORMATS,
+    EDITS,
     MAX_DEPTH,
     N_ACCUSERS,
     ORDERS,
+    REMARKS,
     build_depth_sweep,
     check_sweep,
+    list_families,
+    show_control,
     show_step,
 )
 from src.sweep_run import lens_quality, run_free_answers, run_sweep, tokenize_sweep_prompt, words_by_layer
@@ -38,16 +49,18 @@ from src.viz_sweep import (
     plot_lens_quality,
     plot_quick_vs_free,
     plot_steps_by_layer,
+    plot_story_weight,
     plot_tail_maps,
     plot_witness_maps,
 )
+
+PROMPTS_PER_FAMILY = len(ORDERS) * len(ANSWER_FORMATS) * sum(EDITS.values())
 
 # --- The puzzles ----------------------------------------------------------------
 
 
 def test_design_is_complete(sweep):
-    per_family = len(ORDERS) * len(ANSWER_FORMATS) * (2 * MAX_DEPTH + 1)
-    assert len(sweep) == 20 * per_family
+    assert PROMPTS_PER_FAMILY == 90 and len(sweep) == 20 * PROMPTS_PER_FAMILY
     assert len({p.puzzle.id for p in sweep}) == len({p.text for p in sweep}) == len(sweep)
 
 
@@ -66,9 +79,29 @@ def test_a_step_changes_one_name_and_nothing_else(sweep):
         assert placebo.puzzle.binary_label != deeper.puzzle.binary_label
 
 
+def test_the_remark_control_repeats_the_same_names_without_accusing(sweep):
+    by_place = {(p.family, p.order, p.answer_format, p.depth, p.edit): p for p in sweep}
+
+    def new_sentence(design, depth, edit):
+        """What changes in the depth 0 prompt: who speaks, about whom, and what they say."""
+        before, after = (by_place[*design, *place] for place in ((0, "chain"), (depth, edit)))
+        pairs = zip(before.puzzle.statements, after.puzzle.statements, strict=True)
+        ((speaker, said),) = [new for old, new in pairs if old != new]
+        return speaker, *said.split(" is ", 1)
+
+    for design in {(p.family, p.order, p.answer_format) for p in sweep}:
+        accused, placebo = new_sentence(design, 1, "chain"), new_sentence(design, 0, "placebo")
+        remark, other = new_sentence(design, 0, "remark"), new_sentence(design, 0, "remark placebo")
+        assert accused[:2] == remark[:2] and placebo[:2] == other[:2]  # same speaker, about the same person
+        assert remark[2] == other[2] and remark[2] in REMARKS
+        puzzle = by_place[*design, 0, "remark"].puzzle
+        assert remark[1] == puzzle.main_witness and puzzle.binary_label == "yes"
+
+
 def test_every_prompt_has_the_same_number_of_accusations(sweep):
-    assert {len(p.puzzle.attacks) for p in sweep} == {N_ACCUSERS}
-    assert {len(p.puzzle.statements) for p in sweep} == {N_ACCUSERS + 1}
+    for prompt in sweep:
+        assert len(prompt.puzzle.attacks) == N_ACCUSERS - prompt.edit.startswith("remark")
+        assert len(prompt.puzzle.statements) == N_ACCUSERS + 1
 
 
 def test_orders_are_what_they_say(sweep):
@@ -125,6 +158,27 @@ def test_show_step_marks_the_changed_line(sweep):
     assert "Depth 3: correct answer = no" in text
 
 
+def test_show_control_puts_the_four_sentences_side_by_side(sweep):
+    lines = show_control(sweep, family=1).splitlines()
+    speaker_and_person = [line.split("Witness ")[1].split(" is ")[0] for line in lines]
+    assert len(lines) == 4 and "harmless remark" in lines[2] and REMARKS[1] in lines[2]
+    assert speaker_and_person[0] == speaker_and_person[2] != speaker_and_person[1] == speaker_and_person[3]
+
+
+def test_the_list_of_families_tells_each_story(sweep):
+    families = list_families(sweep)
+    assert list(families["family"]) == list(range(20))
+    deepest = {p.family: p for p in sweep if p.depth == 6}
+    for row in families.itertuples():
+        prompt = deepest[row.family]
+        said = dict(prompt.puzzle.statements)
+        speakers = row.speakers.split(", ")
+        assert said[speakers[0]] == row.claim
+        # At depth 6 every speaker accuses the one before them.
+        assert all(said[speakers[k]] == f"{speakers[k - 1]} is {row.accusation}" for k in range(1, 7))
+    assert list(families["remark"]) == [*REMARKS, *REMARKS]
+
+
 # --- Reading the model ------------------------------------------------------------
 
 
@@ -167,6 +221,8 @@ def test_side_tables(sweep, tiny_qwen, yes_no):
     assert list(words.index) == ["L0", "L7"] and words["Plain"].str.count(r"\|").eq(4).all()
     free = run_free_answers(tiny_qwen, sweep[:3], max_new_tokens=3, show_progress=False)
     assert len(free) == 3 and set(free["free_answer"]) <= {"yes", "no", "none"}
+    # A reply that was cut off is neither right nor wrong.
+    assert free["correct"].isna().tolist() == (~free["finished"] & (free["free_answer"] == "none")).tolist()
     plt.close(plot_lens_quality(quality, tiny_qwen.full_attn_layers))
 
 
@@ -187,6 +243,21 @@ def one_hop(puzzle, layer):
     return -0.4 if layer < 5 else (0.4 if puzzle.depth == 0 else -0.8)
 
 
+def nudged(puzzle, layer):
+    """One real hop, and then a small push toward "yes" with every further accuser, as in the pilot."""
+    return -0.4 if layer < 5 else (0.6 if puzzle.depth == 0 else -1.5 + 0.3 * puzzle.depth)
+
+
+def is_named(puzzle):
+    """Does anybody else mention the main witness, whatever they say about him?"""
+    return any(said.startswith(f"{puzzle.main_witness} is ") for _, said in puzzle.statements)
+
+
+def name_shy(puzzle, layer):
+    """Looks like one hop, but it reacts to the name of the main witness and not to the accusation."""
+    return -0.4 if layer < 5 else (-0.8 if is_named(puzzle) else 0.4)
+
+
 def staircase(puzzle, layer):
     """One accuser per layer from layer 5 on, three at most."""
     return truth(min(puzzle.depth, max(layer - 4, 0), 3))
@@ -200,6 +271,22 @@ def forgetful(puzzle, layer):
 def witness_staircase(puzzle, speaker, layer):
     """The status of a witness ``h`` hops away from the last accuser is known from layer 3 + h on."""
     return truth(min(puzzle.node_height[speaker], max(layer - 3, 0)))
+
+
+def witness_echo(puzzle, speaker, layer):
+    """Every accusation makes all later speakers sound a little less believable, true or not."""
+    return -0.5 * puzzle.node_height[speaker] if layer >= 4 else 0.0
+
+
+def discounting(sweep, doubted=lambda puzzle: puzzle.depth > 0):
+    """Each story has its own lean, half toward yes and half toward no. Doubt in the main witness shrinks it."""
+    claims = sorted({p.puzzle.claim for p in sweep})
+    lean = dict(zip(claims, np.linspace(-1, 1, len(claims))))
+
+    def thought(puzzle, layer):
+        return lean[puzzle.claim] * (0.3 if layer >= 6 and doubted(puzzle) else 1.0)
+
+    return thought
 
 
 def analyse(sweep, tokenizer, yes_no, thought, **options):
@@ -224,18 +311,91 @@ def found_at(layers, lens="J"):
         (habit, "habit", 0, {}),
         (counting, "counting", 1, {STEPS[0]: 5, STEPS[2]: 5, STEPS[4]: 5}),
         (one_hop, "one hop", 1, {STEPS[0]: 5}),
+        (nudged, "one hop", 2, {STEPS[0]: 5, STEPS[1]: 5, STEPS[3]: 5, STEPS[5]: 5}),
+        (name_shy, "mention", 1, {STEPS[0]: 5}),
         (staircase, "multi-step", 3, {STEPS[0]: 5, STEPS[1]: 6, STEPS[2]: 7}),
         (forgetful, "habit", 0, {STEPS[0]: 4}),
     ],
 )
 def test_each_mechanism_is_recognised(sweep, tokenizer, yes_no, thought, name, steps_in_a_row, first):
     readings, steps, layers = analyse(sweep, tokenizer, yes_no, thought)
-    assert classify(steps) == name
+    story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
+    assert classify(steps, story, control) == name
     assert reach(steps) == steps_in_a_row
     assert found_at(layers) == first
-    text = verdict(readings.table, steps, layers)
+    text = verdict(readings.table, steps, story, control, layers)
+    assert ("So the accusation itself counts" in text) == (steps_in_a_row > 0 and thought is not name_shy)
+    assert ("this may be a reaction to his name" in text) == (thought is name_shy)
     assert name.upper().replace(" ", "")[:5] in text.upper().replace(" ", "")
     assert ("Seen inside but not in the answer: 0 → 1" in text) == (thought is forgetful)
+
+
+def test_a_one_way_push_is_never_called_reasoning(sweep, tokenizer, yes_no):
+    """The trap that the pilot revealed: step 1 → 2 is "right" only because every step pushes toward yes."""
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, nudged)
+    assert reach(steps) == 2 and proven_steps(steps) == 1
+    push = one_way_push(readings.table)
+    assert push["p"] < 0.05 and push["low"] > 0
+    story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
+    text = verdict(readings.table, steps, story, control, layers)
+    assert "does not prove a second hop" in text and "without its neighbours" in text
+    assert 'every accuser pushes the answer toward "yes"' in text
+
+    # Following the logic is not a push, and a habit has none either.
+    for thought in (staircase, habit):
+        table = analyse(sweep, tokenizer, yes_no, thought)[0].table
+        first = max(1, proven_steps(answer_steps(table)))
+        assert one_way_push(table, first)["p"] > 0.05
+
+
+@pytest.mark.parametrize("recovers", [False, True])
+def test_a_lean_that_shrinks_is_noticed(sweep, tokenizer, yes_no, recovers):
+    """The average answer stands still, but the story counts less once the main witness is accused."""
+    thought = discounting(sweep, lambda p: truth(p.depth) < 0) if recovers else discounting(sweep)
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, thought)
+    story, control = story_weight(readings.table, n_boot=200), remark_control(readings.table, n_boot=200)
+    assert reach(steps) == 0 and classify(steps, story, control) == "discount"
+    first = story.iloc[0]
+    assert first["placebo"] == pytest.approx(1, abs=0.15) and first["deeper"] == pytest.approx(0.3, abs=0.15)
+    assert story["follows"].tolist() == ([True] * 6 if recovers else [True] + [False] * 5)
+    text = verdict(readings.table, steps, story, control, layers)
+    assert ("It recovers" if recovers else "It does not recover") in text
+
+    by_layer = story_weight_by_layer(readings, "J")
+    clear = by_layer[by_layer["significant"] & (by_layer["change"] > 0)]
+    assert clear.groupby("step")["layer"].min()[STEPS[0]] == 6
+    assert set(clear["step"]) == (set(STEPS) if recovers else {STEPS[0]})
+    plt.close(plot_story_weight(story))
+
+
+def test_the_remark_control_tells_an_accusation_from_a_name(sweep, tokenizer, yes_no):
+    """Both models trust the story less at step 0 → 1, but only one of them because of the accusation."""
+    found = {}
+    for name, doubted in (("accusation", lambda puzzle: puzzle.depth > 0), ("name", is_named)):
+        readings, steps, layers = analyse(sweep, tokenizer, yes_no, discounting(sweep, doubted))
+        story, control = story_weight(readings.table, n_boot=200), remark_control(readings.table, n_boot=200)
+        assert story["follows"].iloc[0]
+        first = story.iloc[0]
+        for column in ("placebo", "deeper", "placebo_low", "deeper_high"):  # the same numbers in both tables
+            assert control.loc["accusation", column] == pytest.approx(first[column])
+        assert control.loc["accusation", "lost"] == pytest.approx(first["change"])
+        found[name] = (
+            classify(steps, story, control),
+            control["lost"],
+            verdict(readings.table, steps, story, control, layers),
+        )
+    assert found["accusation"][0] == "discount" and found["name"][0] == "mention"
+    assert found["accusation"][1]["harmless remark"] == pytest.approx(0, abs=0.15)
+    assert found["name"][1]["harmless remark"] == pytest.approx(0.7, abs=0.15)
+    assert "So the accusation itself counts" in found["accusation"][2]
+    assert "this may be a reaction to his name" in found["name"][2]
+
+
+def test_story_weight_finds_nothing_in_a_habit(sweep, tokenizer, yes_no):
+    readings, _, _ = analyse(sweep, tokenizer, yes_no, habit)
+    assert not story_weight(readings.table, n_boot=50)["follows"].any()
+    control = remark_control(readings.table, n_boot=50)
+    assert not accusation_counts(control, "push") and not accusation_counts(control, "lost")
 
 
 def test_jacobian_lens_sees_a_staircase_that_the_plain_lens_misses(sweep, tokenizer, yes_no):
@@ -249,10 +409,33 @@ def test_an_accusation_is_followed_from_witness_to_witness(sweep, tokenizer, yes
     table = witness_steps(readings, "J")
     clear = table[(table["words"] == "yes/no") & table["significant"] & (table["right_way"] > 90)]
     assert clear.groupby("hop")["layer"].min().to_dict() == {hop: 3 + hop for hop in range(1, MAX_DEPTH + 1)}
+    tracked = tracked_layers(table)
+    assert tracked.loc[tracked["words"] == "yes/no", "layer"].min() == 6  # where hop 3 is known
 
     # Without planted statuses nothing may be found.
     empty, _, _ = analyse(sweep, tokenizer, yes_no, staircase)
     assert not witness_steps(empty, "J")["significant"].any()
+
+
+def test_an_echo_is_not_tracking(sweep, tokenizer, yes_no):
+    """An echo looks right at hops 1, 3 and 5, which must not count as following the chain."""
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, habit, witness_thought=witness_echo)
+    table = witness_steps(readings, "J")
+    late = table[(table["words"] == "yes/no") & (table["layer"] == 8)].set_index("hop")["right_way"]
+    assert (late[[1, 3, 5]] > 80).all() and (late[[2, 4, 6]] < 20).all()
+    assert tracked_layers(table).empty
+    story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
+    text = verdict(readings.table, steps, story, control, layers, table)
+    assert "no sign that the statuses are worked out" in text
+
+
+def test_cut_off_replies_are_reported_not_scored(sweep, tokenizer, yes_no):
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, habit)
+    story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
+    results = (readings.table, steps, story, control, layers)
+    free = pd.DataFrame({"correct": [1, 1, 0, np.nan, np.nan]})
+    assert "right in 67% of 3 chains. 2 replies were cut off" in verdict(*results, free=free)
+    assert "All 2 free replies were cut off" in verdict(*results, free=free[3:])
 
 
 def test_tail_map_points_at_the_answer_position(sweep, tokenizer, yes_no):
@@ -264,7 +447,7 @@ def test_tail_map_points_at_the_answer_position(sweep, tokenizer, yes_no):
 
 
 def test_missing_prompts_stop_the_analysis(sweep, tokenizer, yes_no):
-    readings, _, _ = analyse(sweep[:156], tokenizer, yes_no, habit)
+    readings, _, _ = analyse(sweep[: 2 * PROMPTS_PER_FAMILY], tokenizer, yes_no, habit)
     with pytest.raises(ValueError, match="incomplete"):
         answer_steps(readings.table.drop(index=3))
 
@@ -275,6 +458,11 @@ def test_figures_are_drawn(sweep, tokenizer, yes_no, tmp_path):
     free = table[(table["edit"] == "chain") & (table["family"] < 2)].assign(correct=1)
     figures = [
         plot_answers_by_depth(table, steps, "planted"),
+        plot_story_weight(
+            story_weight(table, n_boot=50),
+            remark_control(table, n_boot=50),
+            pd.concat([story_weight_by_layer(readings, lens) for lens in readings.lens_names]),
+        ),
         plot_steps_by_layer(pd.concat([layer_steps(readings, lens) for lens in readings.lens_names])),
         plot_tail_maps([tail_map(readings, "J", step) for step in (0, 1)], readings.tail_tokens),
         plot_witness_maps(witness_steps(readings, "J")),

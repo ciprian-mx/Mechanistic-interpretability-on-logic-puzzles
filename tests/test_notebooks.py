@@ -77,6 +77,18 @@ def test_notebook_01_runs(model_folder, tmp_path):
     assert sum(name.endswith(".png") for name in saved) == 11
 
 
+def test_the_full_run_uses_other_families_than_the_pilot():
+    """The pilot suggested what to test, so it must not be part of the test."""
+    notebook = nbformat.read(ROOT / "notebooks" / "02_depth_sweep.ipynb", as_version=4)
+    settings = next(cell.source for cell in notebook.cells if cell.id == "settings")
+    seeds = []
+    for mode in ("pilot", "full"):
+        values = {}
+        exec(settings.replace('RUN_MODE = "pilot"', f'RUN_MODE = "{mode}"'), values)
+        seeds.append(values["CONFIG"]["seed"])
+    assert seeds[0] != seeds[1]
+
+
 @pytest.mark.slow
 def test_notebook_02_runs(model_folder, tmp_path):
     lens = str(model_folder / "lens.pt")
@@ -90,10 +102,12 @@ def test_notebook_02_runs(model_folder, tmp_path):
     notebook = run_notebook("02_depth_sweep", changes, tmp_path)
     folder = tmp_path / "02_depth_sweep" / "pilot"
     saved = {path.name for path in folder.iterdir()}
-    assert {"answers.csv", "readings.npz", "steps_by_layer.csv", "free_answers.csv", "run_info.json"} <= saved
-    assert sum(name.endswith(".png") for name in saved) == 6
+    assert {"families.csv", "answers.csv", "readings.npz", "readings_answer.npz"} <= saved
+    assert {"story_weight.csv", "remark_control.csv", "steps_by_layer.csv"} <= saved
+    assert {"free_answers.csv", "run_info.json"} <= saved
+    assert sum(name.endswith(".png") for name in saved) == 7
     info = json.loads((folder / "run_info.json").read_text(encoding="utf-8"))
-    assert info["result"] in {"habit", "counting", "one hop", "multi-step"}
+    assert info["result"] in {"habit", "mention", "discount", "counting", "one hop", "multi-step"}
     assert "NEXT" in info["verdict"]
     printed = "".join(
         o.get("text", "") for cell in notebook.cells if cell.cell_type == "code" for o in cell.outputs

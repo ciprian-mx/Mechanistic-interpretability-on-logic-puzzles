@@ -13,6 +13,12 @@ the same sentence changed in the same way: a stranger's name became a speaker's 
 So comparing "depth 2" with "placebo of depth 1" isolates the logic. Length, wording,
 positions and the number of accusations are identical on both sides.
 
+From depth 0 to depth 1 the main witness is accused, but her name also appears a second
+time. To tell the two apart, the accuser says something harmless in two more prompts:
+
+    remark            Witness Adam says that Zoe is a chess player
+    remark placebo    Witness Adam says that Cora is a chess player
+
 Every prompt is written in the exact wording of the PART dataset, with its names, claims
 and accusation phrases, and is checked with the same solver as the dataset.
 """
@@ -24,6 +30,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import cycle, islice
 from typing import Any
+
+import pandas as pd
 
 from .part_data import ParsedPuzzle, build_puzzle, render_part_prompt
 
@@ -40,6 +48,23 @@ ORDERS = ("main first", "main last", "shuffled")
 # simply prefers the one it read last.
 ANSWER_FORMATS = ("yes or no", "no or yes")
 
+# The versions of a family, and at how many depths (from 0 on) each one is written.
+EDITS = {"chain": MAX_DEPTH + 1, "placebo": MAX_DEPTH, "remark": 1, "remark placebo": 1}
+
+# Harmless things to say about somebody. None of them has to do with honesty.
+REMARKS = (
+    "a cat owner",
+    "a chess player",
+    "a jazz fan",
+    "a keen gardener",
+    "a tennis fan",
+    "a vegetarian",
+    "an early riser",
+    "an only child",
+    "fond of tea",
+    "left-handed",
+)
+
 
 @dataclass(frozen=True)
 class Family:
@@ -50,6 +75,7 @@ class Family:
     outsiders: tuple[str, ...]  # outsiders[k] is accused by speaker k while k is not in the chain
     claim: str
     attack_phrase: str
+    remark: str
     shuffled: tuple[int, ...]  # reading order of the speakers in the "shuffled" prompts
 
     def reading_order(self, order: str) -> tuple[int, ...]:
@@ -64,6 +90,14 @@ class Family:
             return self.speakers[speaker + 1]  # a speaker, but an irrelevant one
         return self.outsiders[speaker]
 
+    def testimony(self, speaker: int, depth: int, edit: str) -> str:
+        """What does this speaker say?"""
+        if speaker == 0:
+            return self.claim
+        if speaker == 1 and edit in ("remark", "remark placebo"):
+            return f"{self.speakers[0 if edit == 'remark' else 2]} is {self.remark}"
+        return f"{self.accused_by(speaker, depth, edit)} is {self.attack_phrase}"
+
 
 @dataclass(frozen=True)
 class SweepPrompt:
@@ -73,7 +107,7 @@ class SweepPrompt:
     order: str
     answer_format: str
     depth: int
-    edit: str  # "chain", or "placebo" (the control edit; it keeps the depth and the answer)
+    edit: str  # "chain", or one of the controls in EDITS; they keep the depth and the answer
     speaker_order: tuple[int, ...]  # which speaker says sentence 0, 1, 2, ...
     puzzle: ParsedPuzzle
 
@@ -94,13 +128,7 @@ def one_token_names(names: Iterable[str], tokenizer: Any) -> list[str]:
 def _write_prompt(family: Family, order: str, answer_format: str, depth: int, edit: str) -> SweepPrompt:
     speaker_order = family.reading_order(order)
     statements = [
-        (
-            family.speakers[speaker],
-            family.claim
-            if speaker == 0
-            else f"{family.accused_by(speaker, depth, edit)} is {family.attack_phrase}",
-        )
-        for speaker in speaker_order
+        (family.speakers[speaker], family.testimony(speaker, depth, edit)) for speaker in speaker_order
     ]
     prompt_id = f"family {family.number}, {order}, {answer_format}, depth {depth}, {edit}"
     text = render_part_prompt(family.attack_phrase, statements, family.claim, answer_format)
@@ -118,7 +146,7 @@ def build_depth_sweep(
     answer_formats: Sequence[str] = ANSWER_FORMATS,
     seed: int = 0,
 ) -> list[SweepPrompt]:
-    """Write all prompts: families x orders x answer formats x (7 depths + 6 placebos)."""
+    """Write all prompts: families x orders x answer formats x 15 versions (see ``EDITS``)."""
     n_names = 2 * N_ACCUSERS + 1
     if len(set(names)) < n_names:
         raise ValueError(f"Need at least {n_names} different names, got {len(set(names))}.")
@@ -140,14 +168,15 @@ def build_depth_sweep(
             outsiders=("", *cast[N_ACCUSERS + 1 :]),  # the main witness accuses nobody
             claim=family_claims[number],
             attack_phrase=family_phrases[number],
+            remark=REMARKS[number % len(REMARKS)],
             shuffled=tuple(rng.sample(range(N_ACCUSERS + 1), N_ACCUSERS + 1)),
         )
         prompts += [
             _write_prompt(family, order, answer_format, depth, edit)
             for order in orders
             for answer_format in answer_formats
-            for edit, depths in (("chain", MAX_DEPTH + 1), ("placebo", MAX_DEPTH))
-            for depth in range(depths)
+            for edit, n_depths in EDITS.items()
+            for depth in range(n_depths)
         ]
     check_sweep(prompts)
     return prompts
@@ -165,10 +194,13 @@ def check_sweep(prompts: Sequence[SweepPrompt]) -> None:
         if found != ("chain", prompt.depth, expected):
             raise AssertionError(f"{puzzle.id}: the solver finds {found}")
 
-    for prompt in prompts:  # matched pairs: do they differ in one accused name only?
+    for prompt in prompts:  # matched prompts: does only one speaker say something else?
         if prompt.edit != "chain" or prompt.depth == MAX_DEPTH:
             continue
-        for place in ((prompt.depth + 1, "chain"), (prompt.depth, "placebo")):
+        places = [(prompt.depth + 1, "chain"), (prompt.depth, "placebo")]
+        if prompt.depth == 0:
+            places += [(0, "remark"), (0, "remark placebo")]
+        for place in places:
             partner = by_place.get((prompt.family, prompt.order, prompt.answer_format, *place))
             if partner is None:
                 raise AssertionError(f"{prompt.puzzle.id}: its partner {place} is missing")
@@ -179,6 +211,22 @@ def check_sweep(prompts: Sequence[SweepPrompt]) -> None:
             ]
             if len(changed) != 1 or changed[0][0][0] != changed[0][1][0]:
                 raise AssertionError(f"{prompt.puzzle.id} and {partner.puzzle.id} differ in {changed}")
+
+
+def list_families(prompts: Sequence[SweepPrompt]) -> pd.DataFrame:
+    """The story of every family, one row each: the claim, the phrases and who speaks."""
+    rows = {}
+    for prompt in prompts:
+        if prompt.family not in rows and prompt.edit == "remark":
+            said_by = dict(zip(prompt.speaker_order, prompt.puzzle.statements))
+            rows[prompt.family] = {
+                "family": prompt.family,
+                "claim": prompt.puzzle.claim,
+                "accusation": prompt.puzzle.attack_phrase,
+                "remark": said_by[1][1].split(" is ", 1)[1],
+                "speakers": ", ".join(said_by[k][0] for k in sorted(said_by)),  # main witness first
+            }
+    return pd.DataFrame(rows.values())
 
 
 def show_step(prompts: Sequence[SweepPrompt], family: int = 0, depth: int = 1) -> str:
@@ -201,3 +249,22 @@ def show_step(prompts: Sequence[SweepPrompt], family: int = 0, depth: int = 1) -
             lines.append(f"  {marker} Witness {speaker} says that {said}")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
+
+
+def show_control(prompts: Sequence[SweepPrompt], family: int = 0) -> str:
+    """What the first accuser says in the four prompts of the remark control."""
+    lines = {}
+    for prompt in prompts:
+        place = (prompt.depth, prompt.edit)
+        if prompt.family == family and place not in lines:
+            speaker, said = prompt.puzzle.statements[prompt.speaker_order.index(1)]
+            lines[place] = f"Witness {speaker} says that {said}"
+    return "\n".join(
+        f"{title:26s}{lines[place]}"
+        for title, place in (
+            ("accusation", (1, "chain")),
+            ("  about someone else", (0, "placebo")),
+            ("harmless remark", (0, "remark")),
+            ("  about someone else", (0, "remark placebo")),
+        )
+    )

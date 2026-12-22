@@ -15,14 +15,14 @@ From the full run of Experiment 01 (408 puzzles, quick yes/no answers, 21 Decemb
 - **The model's own answer forms between layers 17 and 27**, with clear jumps at layers 17, 19 and 23.
 - **Sentence order moves the answer more than logic does:** 26.5% "yes" when the sentences are shuffled, 10.6% when the main witness speaks first.
 
-Experiment 02 now asks how far the model gets on short chains (0 to 6 accusers), using pairs of prompts that differ in a single name.
+Experiment 02 now asks how far the model gets on short chains (0 to 6 accusers), using pairs of prompts that differ in a single name. Its [pilot](results/02_depth_sweep/2026-12-22_pilot/README.md) gave a lead: when the main witness is accused, the model seems to trust his claim less, but it does not notice when the accuser is accused himself. The full run tests this on new stories, with a control that the pilot did not have.
 
 ## Experiments
 
 | | Notebook | Question | Status |
 |---|---|---|---|
 | 01 | [`notebooks/01_logit_lens.ipynb`](notebooks/01_logit_lens.ipynb) | At which layer does the answer appear? | plain lens done, tuned lens not run yet |
-| 02 | [`notebooks/02_depth_sweep.ipynb`](notebooks/02_depth_sweep.ipynb) | How many accusers can the model follow, and in which layers? | ready to run |
+| 02 | [`notebooks/02_depth_sweep.ipynb`](notebooks/02_depth_sweep.ipynb) | How many accusers can the model follow, and in which layers? | pilot done, full run next |
 | 03 | planned | Which layers *cause* the answer? (activation patching) | |
 
 ## Run an experiment on Google Colab

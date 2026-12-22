@@ -1,6 +1,7 @@
 """The statistics must agree with standard libraries and stay honest when nothing is there."""
 
 import numpy as np
+import pytest
 from scipy import stats
 from sklearn.metrics import f1_score, roc_auc_score
 
@@ -12,6 +13,7 @@ from src.stats_utils import (
     first_lasting,
     macro_f1,
     sign_flip_test,
+    slope_test,
 )
 
 
@@ -80,6 +82,23 @@ def test_planted_effects_are_found_where_they_are():
 
 def test_constant_columns_are_never_significant():
     assert (sign_flip_test(np.zeros((10, 3)), n_perm=50).p == 1).all()
+
+
+def test_slope_test_agrees_with_scipy_and_corrects_for_many_tests():
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=40)
+    effect = 0.4 * x + rng.normal(size=40)
+    ours, reference = slope_test(x, effect[:, None], n_perm=20000), stats.linregress(x, effect)
+    assert ours.slope[0] == pytest.approx(reference.slope)
+    assert ours.p[0] == pytest.approx(reference.pvalue, abs=0.01)
+
+    # With 30 tests at once and nothing to find, at most about 5% of the experiments may raise an alarm.
+    alarms = [
+        slope_test(x, rng.normal(size=(40, 6, 5)), n_perm=200, seed=i).p.min() < 0.05 for i in range(200)
+    ]
+    assert np.mean(alarms) < 0.1
+    # A constant x carries no information.
+    assert (slope_test(np.ones(40), rng.normal(size=(40, 3))).p == 1).all()
 
 
 def test_first_lasting():
