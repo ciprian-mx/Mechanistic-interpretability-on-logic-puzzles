@@ -1,0 +1,291 @@
+{
+  "config": {
+    "experiment": "01_logit_lens",
+    "model_id": "Qwen/Qwen3.5-4B",
+    "dtype": "bfloat16",
+    "prefer_text_only": true,
+    "enable_thinking": false,
+    "assistant_prefill": "Answer:",
+    "data_path": "data/train.jsonl",
+    "seed": 42,
+    "run_mode": "full",
+    "n_chains_per_depth": 10,
+    "chain_depths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      23,
+      26,
+      27,
+      30,
+      31,
+      34,
+      35
+    ],
+    "n_stars_per_bin_label": 14,
+    "max_star_depth": 32,
+    "sanity_n_examples": 5,
+    "case_study_last_n_tokens": 22,
+    "git_commit": "f7dd109"
+  },
+  "model_info": {
+    "model_id": "Qwen/Qwen3.5-4B",
+    "loaded_class": "Qwen3_5ForCausalLM",
+    "backbone_path": "model",
+    "has_vision_tower": false,
+    "n_layers": 32,
+    "d_model": 2560,
+    "vocab_size": 248320,
+    "n_full_attn_layers": 8,
+    "n_linear_attn_layers": 24,
+    "full_attn_layers": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23,
+      27,
+      31
+    ],
+    "linear_attn_layers": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      24,
+      25,
+      26,
+      28,
+      29,
+      30
+    ],
+    "layer_types": [
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention"
+    ]
+  },
+  "yes_no_tokens": {
+    "yes_primary": [
+      " yes",
+      9542
+    ],
+    "no_primary": [
+      " no",
+      874
+    ],
+    "yes_variants": [
+      [
+        " yes",
+        9542
+      ],
+      [
+        " Yes",
+        7179
+      ],
+      [
+        "yes",
+        9405
+      ],
+      [
+        "Yes",
+        9175
+      ],
+      [
+        " YES",
+        13677
+      ],
+      [
+        "YES",
+        13602
+      ]
+    ],
+    "no_variants": [
+      [
+        " no",
+        874
+      ],
+      [
+        " No",
+        2233
+      ],
+      [
+        "no",
+        2083
+      ],
+      [
+        "No",
+        2665
+      ],
+      [
+        " NO",
+        5486
+      ],
+      [
+        "NO",
+        8725
+      ]
+    ]
+  },
+  "scorecard": {
+    "n_puzzles": 408,
+    "overall_accuracy": 48.53,
+    "overall_accuracy_95ci": [
+      43.63,
+      53.19
+    ],
+    "overall_macro_f1": 43.29,
+    "pred_yes_rate_pct": 18.38,
+    "true_yes_rate_pct": 51.23,
+    "chain_even_depth_yes_acc_pct": 15.38,
+    "chain_odd_depth_no_acc_pct": 81.67,
+    "median_emergence_layer": 30.0,
+    "median_truth_emergence_layer": 30.0,
+    "mean_sign_flips": 2.35,
+    "n_lost_correct_answer": 172,
+    "final_answer_token_mass_pct": 98.77,
+    "primary_vs_variant_logit_diff_r": 1.0
+  },
+  "depth_emergence_stats": [
+    {
+      "subset": "All puzzles",
+      "metric": "emergence_layer",
+      "n": 408,
+      "spearman_rho": -0.10467622596591722,
+      "p_value": 0.034542699845132536
+    },
+    {
+      "subset": "All puzzles",
+      "metric": "truth_emergence_layer",
+      "n": 198,
+      "spearman_rho": -0.09039878811939864,
+      "p_value": 0.20531098894852165
+    },
+    {
+      "subset": "Chains only",
+      "metric": "emergence_layer",
+      "n": 250,
+      "spearman_rho": -0.11111827097743533,
+      "p_value": 0.07950532080715915
+    },
+    {
+      "subset": "Chains only",
+      "metric": "truth_emergence_layer",
+      "n": 118,
+      "spearman_rho": -0.07992717562789359,
+      "p_value": 0.3895870860739996
+    },
+    {
+      "subset": "Star trees only",
+      "metric": "emergence_layer",
+      "n": 158,
+      "spearman_rho": -0.1999064717236986,
+      "p_value": 0.011792090388103518
+    },
+    {
+      "subset": "Star trees only",
+      "metric": "truth_emergence_layer",
+      "n": 80,
+      "spearman_rho": -0.24060758206170227,
+      "p_value": 0.03156467992440667
+    },
+    {
+      "subset": "Correct puzzles only",
+      "metric": "emergence_layer",
+      "n": 198,
+      "spearman_rho": -0.09039878811939864,
+      "p_value": 0.20531098894852165
+    },
+    {
+      "subset": "Correct puzzles only",
+      "metric": "truth_emergence_layer",
+      "n": 198,
+      "spearman_rho": -0.09039878811939864,
+      "p_value": 0.20531098894852165
+    },
+    {
+      "subset": "Correct chains only",
+      "metric": "emergence_layer",
+      "n": 118,
+      "spearman_rho": -0.07992717562789359,
+      "p_value": 0.3895870860739996
+    },
+    {
+      "subset": "Correct chains only",
+      "metric": "truth_emergence_layer",
+      "n": 118,
+      "spearman_rho": -0.07992717562789359,
+      "p_value": 0.3895870860739996
+    }
+  ],
+  "hybrid_layer_stats": {
+    "has_both_types": true,
+    "n_full_layers": 8,
+    "n_linear_layers": 24,
+    "full_mean_abs_delta": 1.9207114659103692,
+    "linear_mean_abs_delta": 2.7182290458601286,
+    "full_mean_signed_gain": -0.005014929116940966,
+    "linear_mean_signed_gain": 0.025721888137019536,
+    "mannwhitney_abs_delta_p": 0.8145833452173832,
+    "mannwhitney_signed_gain_p": 0.9490214198111864
+  }
+}

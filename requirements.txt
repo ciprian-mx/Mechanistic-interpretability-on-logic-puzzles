@@ -1,37 +1,20 @@
-# argmech: requirements for Google Colab notebooks
-# torch is NOT listed: use the CUDA build preinstalled on Colab (reinstalling can break CUDA).
-# After the first fully working run, freeze exact versions:
-#   pip freeze > requirements.lock.txt
+# Packages for the notebooks (Google Colab) and the tests.
+#
+# torch is left out on purpose: Colab ships a build that fits its GPU, and
+# reinstalling it can break CUDA. On your own computer, install torch yourself.
 
-# --- Model loading ---
-# Qwen3.5 requires the latest transformers from the main branch (per the model card).
-# Replace "main" with a specific commit hash once everything works.
-transformers @ git+https://github.com/huggingface/transformers.git@main
+# Pinned: these two decide how the model runs and how its insides are read.
+transformers==5.27.1
+nnsight==0.8.4
+
+# Not pinned: Colab already has most of them, and replacing them would need a restart.
 accelerate
 huggingface_hub
 safetensors
-
-# --- Interpretability ---
-nnsight              # hooks/interventions on Qwen3.5-4B (hybrid architecture)
-transformer_lens     # only for the small from-scratch model (RQ4)
-
-# --- Data, graphs, solver ---
-datasets             # PART data: michiel/argpart
-networkx
-
-# --- Probes, statistics, analysis ---
 numpy
 pandas
 scipy
-scikit-learn
-einops
-
-# --- Plots and logging ---
+scikit-learn    # only used by the tests
 matplotlib
-seaborn
+networkx
 tqdm
-wandb
-
-# --- Optional: fast Gated DeltaNet kernels (verify on Colab before enabling) ---
-# flash-linear-attention
-# causal-conv1d

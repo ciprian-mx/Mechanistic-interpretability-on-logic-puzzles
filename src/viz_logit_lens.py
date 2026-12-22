@@ -1,989 +1,424 @@
-"""Visual, publication-ready plotting suite for Experiment 01 (Logit Lens).
+"""Figures of Experiment 01 (logit lens and tuned lens).
 
-Every plotting function:
-  - Uses a clean, colorblind-friendly palette with explicit annotations.
-  - Highlights Qwen3.5-4B hybrid full-attention layers vs. Gated DeltaNet layers.
-  - Includes bootstrap confidence intervals and chance baselines where relevant.
-  - Optionally saves high-DPI PNGs directly to ``results/``.
+Every figure uses the AUC to say what a layer "knows": 50% is a coin flip, 100% is
+perfect. See ``stats_utils`` for why accuracy at a fixed threshold is misleading here.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Iterable, Optional
+from collections.abc import Mapping, Sequence
 
-import matplotlib.colors as mcolors
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
-import seaborn as sns
 
-from .logit_lens import FullSequenceLogitLens, bootstrap_ci, compute_macro_f1
+from .logit_lens import TokenGrid, auc_by_depth, auc_by_layer, gap_by_layer
 from .part_data import ParsedPuzzle, depth_bin_order, puzzle_to_networkx
+from .stats_utils import auc, bootstrap_ci, macro_f1
+from .viz_common import PALETTE, cell_text, layer_axis, mark_full_attention, percent_heatmap, use_style
 
-# Consistent colorblind-friendly palette across all figures
-PALETTE = {
-    "yes": "#1b9e77",        # Teal green (IN / believed)
-    "no": "#d95f02",         # Burnt orange (OUT / disbelieved)
-    "full_attn": "#e7298a",  # Magenta highlight for full-attention layers
-    "linear_attn": "#377eb8",# Steel blue for Gated DeltaNet linear layers
-    "chain": "#2b5c8f",      # Deep blue
-    "star_tree": "#7b3294",  # Purple
-    "correct": "#1b9e77",    # Teal green
-    "wrong": "#d95f02",      # Burnt orange
-    "neutral": "#666666",    # Slate gray
-    "chance": "#999999",
-}
+SHAPES = (("chain", "Chains", "o"), ("star_tree", "Star trees", "s"))
+TARGET_NAMES = {"own answer": "the model's own answer", "correct answer": "the correct answer"}
 
 
-def set_publication_style() -> None:
-    """Configure clean matplotlib/seaborn defaults for readability in Colab & papers."""
-    sns.set_theme(style="whitegrid", context="notebook")
-    plt.rcParams.update(
-        {
-            "figure.dpi": 130,
-            "savefig.dpi": 200,
-            "axes.titlesize": 12,
-            "axes.titleweight": "bold",
-            "axes.labelsize": 10.5,
-            "legend.fontsize": 9.5,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "grid.alpha": 0.3,
-        }
-    )
-
-
-def _save_if_requested(fig: plt.Figure, save_path: Optional[str | Path]) -> None:
-    if save_path is not None:
-        save_path = Path(save_path)
-        save_path.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(save_path, bbox_inches="tight", dpi=200)
-
-
-def _add_full_attn_markers(
-    ax: plt.Axes,
-    full_attn_layers: Iterable[int],
-    label_once: bool = True,
-) -> None:
-    """Draw subtle vertical magenta lines at Qwen3.5 full-attention layers."""
-    full_attn_layers = list(full_attn_layers)
-    for idx, layer in enumerate(full_attn_layers):
-        ax.axvline(
-            layer,
-            color=PALETTE["full_attn"],
-            linestyle="--",
-            linewidth=0.9,
-            alpha=0.35,
-            label="Full-Attention layer" if (label_once and idx == 0) else None,
-        )
-
-
-def _draw_attack_graph(ax: plt.Axes, puzzle: ParsedPuzzle, title: str) -> None:
-    """Render a compact, readable attack-graph diagram colored by IN/OUT status."""
-    g = puzzle_to_networkx(puzzle, relevant_only=True)
-    # Hierarchical layout by distance from main witness (left=leaf, right=main witness)
-    max_d = max(puzzle.node_dist_to_root.values()) if puzzle.node_dist_to_root else 0
-    layers_by_x: dict[int, list[str]] = {}
-    for node in g.nodes():
-        x = max_d - puzzle.node_dist_to_root.get(node, 0)
-        layers_by_x.setdefault(x, []).append(node)
-
-    pos: dict[str, tuple[float, float]] = {}
-    for x, members in layers_by_x.items():
-        members_sorted = sorted(members)
-        n = len(members_sorted)
-        for i, node in enumerate(members_sorted):
-            y = (i - (n - 1) / 2.0) * 1.15
-            pos[node] = (float(x), float(y))
-
-    colors = [
-        PALETTE["yes"] if g.nodes[n]["status"] == "IN" else PALETTE["no"]
-        for n in g.nodes()
-    ]
-    edgecolors = [
-        "#111111" if g.nodes[n]["is_main"] else "#ffffff" for n in g.nodes()
-    ]
-    linewidths = [2.6 if g.nodes[n]["is_main"] else 1.0 for n in g.nodes()]
-
-    nx.draw_networkx_edges(
-        g,
-        pos,
-        ax=ax,
-        arrows=True,
-        arrowstyle="-|>",
-        arrowsize=13,
-        width=1.4,
-        edge_color="#555555",
-        connectionstyle="arc3,rad=0.04",
-    )
+def _draw_attack_graph(ax: plt.Axes, puzzle: ParsedPuzzle) -> None:
+    """Draw who accuses whom; the main witness is on the right with a black ring."""
+    graph = puzzle_to_networkx(puzzle, relevant_only=True)
+    distance = puzzle.node_dist_to_root
+    accuses = {accuser: accused for accuser, accused in graph.edges}
+    position = {puzzle.main_witness: (0.0, 0.0)}
+    for column in range(1, max(distance.values()) + 1):
+        # Place accusers in the order of the people they accuse, so arrows do not cross.
+        names = [name for name in sorted(graph.nodes) if distance[name] == column]
+        names.sort(key=lambda name: position[accuses[name]][1])
+        for i, name in enumerate(names):
+            position[name] = (-float(column), 1.2 * (i - (len(names) - 1) / 2))
+    nx.draw_networkx_edges(graph, position, ax=ax, node_size=900, arrowsize=14, edge_color="#555555")
     nx.draw_networkx_nodes(
-        g,
-        pos,
+        graph,
+        position,
         ax=ax,
-        node_color=colors,
-        edgecolors=edgecolors,
-        linewidths=linewidths,
-        node_size=520,
+        node_size=900,
+        node_color=[PALETTE["yes" if puzzle.node_status[name] else "no"] for name in graph.nodes],
+        edgecolors=["black" if name == puzzle.main_witness else "white" for name in graph.nodes],
+        linewidths=2,
     )
-    short_labels = {
-        n: (f"* {n[:7]}" if g.nodes[n]["is_main"] else n[:7]) for n in g.nodes()
-    }
     nx.draw_networkx_labels(
-        g, pos, labels=short_labels, ax=ax, font_size=7.5, font_color="white", font_weight="bold"
+        graph, position, {name: name[:8] for name in graph.nodes}, ax=ax, font_size=7.5, font_color="white"
     )
-    ax.set_title(title, fontsize=10.5)
+    ax.set_title(f"{puzzle.id}: depth {puzzle.depth}, correct answer {puzzle.binary_label}")
+    ax.margins(0.12)
     ax.axis("off")
 
 
-def plot_dataset_overview(
-    puzzles: list[ParsedPuzzle],
-    df: pd.DataFrame,
-    save_path: Optional[str | Path] = None,
-) -> plt.Figure:
-    """Fig 1: Stratified sample composition + visual examples of a chain and star-tree puzzle."""
-    set_publication_style()
-    fig = plt.figure(figsize=(15, 8.5))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1.0], hspace=0.35, wspace=0.25)
-
-    # Panel A: Depth distribution by shape
-    ax1 = fig.add_subplot(gs[0, 0])
-    for shape, color, label in [
-        ("chain", PALETTE["chain"], "Linear Chain"),
-        ("star_tree", PALETTE["star_tree"], "Star Tree"),
-    ]:
-        sub = df[df["shape"] == shape]
-        if len(sub):
-            ax1.hist(
-                sub["depth"],
-                bins=range(0, int(df["depth"].max()) + 3, 2),
-                alpha=0.65,
-                color=color,
-                edgecolor="white",
-                label=f"{label} (n={len(sub)})",
-            )
-    ax1.set_title("A. Sampled Graph Depth Distribution by Shape")
-    ax1.set_xlabel("Main-Component Attack Depth (edges from deepest leaf to root)")
-    ax1.set_ylabel("Number of Puzzles")
-    ax1.legend()
-
-    # Panel B: Class & condition balance
-    ax2 = fig.add_subplot(gs[0, 1])
-    cond_rows = []
-    for shape in ("chain", "star_tree"):
-        sub = df[df["shape"] == shape]
-        if len(sub) == 0:
-            continue
-        cond_rows.append(
-            {
-                "Group": f"{shape}\n(n={len(sub)})",
-                "Yes (%)": 100.0 * (sub["binary_label"] == "yes").mean(),
-                "Ordered (%)": 100.0 * sub["is_ordered"].mean(),
-                "Has Irrelevant (%)": 100.0 * sub["has_irrelevant"].mean(),
-            }
-        )
-    cond_df = pd.DataFrame(cond_rows).set_index("Group")
-    cond_df.plot(
-        kind="bar",
-        ax=ax2,
-        color=[PALETTE["yes"], PALETTE["linear_attn"], PALETTE["no"]],
+def plot_dataset_overview(puzzles: Sequence[ParsedPuzzle], meta: pd.DataFrame) -> plt.Figure:
+    """Figure 1: which puzzles are in the sample, with one chain and one star tree drawn."""
+    use_style()
+    fig, axes = plt.subplots(2, 2, figsize=(13, 7.5))
+    ax = axes[0, 0]
+    bins = np.arange(0, meta["depth"].max() + 3, 2)
+    groups = [(label, meta.loc[meta["shape"] == shape, "depth"], shape) for shape, label, _ in SHAPES]
+    ax.hist(
+        [depths for _, depths, _ in groups],
+        bins=bins,
+        stacked=True,
+        color=[PALETTE[shape] for *_, shape in groups],
+        label=[f"{label} (n={len(depths)})" for label, depths, _ in groups],
         edgecolor="white",
-        rot=0,
     )
-    ax2.set_ylim(0, 105)
-    ax2.axhline(50, color=PALETTE["chance"], linestyle=":", linewidth=1.0)
-    ax2.set_ylabel("Percentage (%)")
-    ax2.set_title("B. Label & Structural Factor Balance")
-    ax2.legend(loc="upper right", frameon=True)
+    ax.set(xlabel="Depth of the attack graph", ylabel="Puzzles", title="Depths in the sample")
+    ax.legend()
 
-    # Panel C: Real shallow chain puzzle diagram
-    ax3 = fig.add_subplot(gs[1, 0])
-    chains = sorted([p for p in puzzles if p.shape == "chain"], key=lambda p: p.depth)
-    if chains:
-        ex_chain = chains[0]
-        _draw_attack_graph(
-            ax3,
-            ex_chain,
-            f"C. Example Chain ({ex_chain.id}, depth={ex_chain.depth}, answer={ex_chain.binary_label.upper()})",
-        )
-    else:
-        ax3.axis("off")
+    ax = axes[0, 1]
+    columns = {
+        "correct answer is yes": "label_int",
+        "main witness first": "is_ordered",
+        "irrelevant testimony": "has_irrelevant",
+    }
+    for i, (shape, label, _) in enumerate(SHAPES):
+        inside = meta[meta["shape"] == shape]
+        shares = [100 * inside[column].mean() for column in columns.values()]
+        ax.bar(np.arange(3) + (i - 0.5) * 0.38, shares, 0.36, color=PALETTE[shape], label=label)
+    ax.axhline(50, color=PALETTE["chance"], linestyle=":")
+    ax.set_xticks(range(3), list(columns))
+    ax.set(ylim=(0, 100), ylabel="Share of puzzles (%)", title="Balance of the sample")
+    ax.legend(ncol=2)
 
-    # Panel D: Real shallow star-tree puzzle diagram
-    ax4 = fig.add_subplot(gs[1, 1])
-    stars = sorted([p for p in puzzles if p.shape == "star_tree"], key=lambda p: (p.n_relevant, p.depth))
-    if stars:
-        ex_star = stars[0]
-        _draw_attack_graph(
-            ax4,
-            ex_star,
-            f"D. Example Star Tree ({ex_star.id}, depth={ex_star.depth}, answer={ex_star.binary_label.upper()})",
-        )
-    else:
-        ax4.axis("off")
-
-    in_patch = mpatches.Patch(color=PALETTE["yes"], label="IN (Believed)")
-    out_patch = mpatches.Patch(color=PALETTE["no"], label="OUT (Disbelieved)")
-    main_patch = mpatches.Patch(facecolor="white", edgecolor="#111111", linewidth=2, label="* Main Witness (Root)")
+    for ax, (shape, *_) in zip(axes[1], SHAPES):
+        options = [p for p in puzzles if p.shape == shape and p.depth > 1]
+        if options:
+            _draw_attack_graph(ax, min(options, key=lambda p: (p.n_relevant, p.depth, p.id)))
+        else:
+            ax.axis("off")
     fig.legend(
-        handles=[in_patch, out_patch, main_patch],
-        loc="lower center",
+        handles=[
+            mpatches.Patch(color=PALETTE["yes"], label="believed"),
+            mpatches.Patch(color=PALETTE["no"], label="not believed"),
+            mpatches.Patch(facecolor="white", edgecolor="black", linewidth=2, label="main witness"),
+        ],
+        loc="outside lower center",
         ncol=3,
-        frameon=True,
-        bbox_to_anchor=(0.5, 0.01),
     )
-    fig.suptitle(
-        f"PART Dataset Overview — Stratified Sample (N = {len(df)} puzzles from train.jsonl)",
-        fontsize=14,
-        fontweight="bold",
-        y=0.98,
-    )
-    _save_if_requested(fig, save_path)
     return fig
 
 
-def plot_behavioral_baseline(
-    summary_df: pd.DataFrame,
-    model_id: str,
-    save_path: Optional[str | Path] = None,
-) -> plt.Figure:
-    """Fig 2: Final-layer (No-CoT) accuracy vs. depth, Steging parity bias, and factors."""
-    set_publication_style()
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.0))
+def _bar_with_ci(ax: plt.Axes, x: float, values: pd.Series, color: str, label: str | None = None) -> None:
+    """One percentage bar with its 95% bootstrap interval and its value on top."""
+    mean, low, high = (100 * v for v in bootstrap_ci(values))
+    ax.bar(x, mean, 0.36, color=color, label=label)
+    ax.errorbar(x, mean, [[mean - low], [high - mean]], color="black", capsize=3, linewidth=1)
+    ax.text(x, high + 2, f"{mean:.0f}%", ha="center", va="bottom", fontsize=9)
 
-    # Panel A: Accuracy vs Depth Bin by Shape (with 95% bootstrap CIs)
+
+def plot_answers(summary: pd.DataFrame, model_id: str) -> plt.Figure:
+    """Figure 2: how good the quick answers are, and what they depend on."""
+    use_style()
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6))
     ax = axes[0]
-    bins_present = [b for b in depth_bin_order() if b in set(summary_df["depth_bin"])]
-    x_pos = np.arange(len(bins_present))
-    for shape, color, marker, label in [
-        ("chain", PALETTE["chain"], "o", "Linear Chain"),
-        ("star_tree", PALETTE["star_tree"], "s", "Star Tree"),
-    ]:
-        sub = summary_df[summary_df["shape"] == shape]
-        means, los, his, xs = [], [], [], []
-        for idx, b in enumerate(bins_present):
-            vals = sub[sub["depth_bin"] == b]["final_correct"].to_numpy()
-            if len(vals) >= 2:
-                m, lo, hi = bootstrap_ci(vals, n_boot=500)
-                xs.append(idx)
-                means.append(100 * m)
-                los.append(100 * (m - lo))
-                his.append(100 * (hi - m))
-        if xs:
+    bins = [b for b in depth_bin_order() if (summary["depth_bin"] == b).any()]
+    for i, (shape, label, marker) in enumerate(SHAPES):
+        inside = summary[summary["shape"] == shape]
+        points = [
+            (bins.index(b) + (i - 0.5) * 0.12, *bootstrap_ci(rows["final_correct"]))
+            for b, rows in inside.groupby("depth_bin")
+            if len(rows) >= 5
+        ]
+        if points:
+            x, mean, low, high = np.array(sorted(points)).T
             ax.errorbar(
-                xs,
-                means,
-                yerr=[los, his],
+                x,
+                100 * mean,
+                100 * np.array([mean - low, high - mean]),
                 fmt=f"-{marker}",
-                color=color,
-                capsize=4,
-                linewidth=2.0,
+                capsize=3,
+                color=PALETTE[shape],
                 label=label,
             )
-    ax.axhline(50, color=PALETTE["chance"], linestyle="--", linewidth=1.1, label="50% Chance")
-    ax.set_xticks(x_pos)
-    ax.set_xticklabels(bins_present, rotation=25)
-    ax.set_ylim(-2, 105)
-    ax.set_xlabel("Graph Depth Bin")
-    ax.set_ylabel("Direct-Answer Accuracy (%)")
-    ax.set_title("A. Accuracy vs. Graph Depth (±95% CI)")
-    ax.legend(loc="best")
+    ax.axhline(50, color=PALETTE["chance"], linestyle="--", label="coin flip")
+    ax.set_xticks(range(len(bins)), bins)
+    ax.set(ylim=(0, 105), xlabel="Depth", ylabel="Correct (%)", title="Accuracy by depth")
+    ax.legend()
 
-    # Panel B: Steging et al. (2025) Chain Parity / Yes-Bias Test
     ax = axes[1]
-    chains = summary_df[summary_df["shape"] == "chain"]
-    if len(chains):
-        parity_groups = [
-            ("odd_nodes_yes", "Even Depth\n(Odd nodes → YES)", PALETTE["yes"]),
-            ("even_nodes_no", "Odd Depth\n(Even nodes → NO)", PALETTE["no"]),
-        ]
-        labels, accs, errs_lo, errs_hi, colors, p_yes_rates = [], [], [], [], [], []
-        for key, lbl, col in parity_groups:
-            sub = chains[chains["chain_node_parity"] == key]
-            if len(sub):
-                m, lo, hi = bootstrap_ci(sub["final_correct"].to_numpy(), n_boot=500)
-                labels.append(f"{lbl}\n(n={len(sub)})")
-                accs.append(100 * m)
-                errs_lo.append(100 * (m - lo))
-                errs_hi.append(100 * (hi - m))
-                colors.append(col)
-                p_yes_rates.append(100 * sub["final_pred_int"].mean())
-        bars = ax.bar(
-            range(len(labels)),
-            accs,
-            yerr=[errs_lo, errs_hi],
-            color=colors,
-            capsize=5,
-            width=0.55,
-            edgecolor="white",
-        )
-        for bar, acc, pyr in zip(bars, accs, p_yes_rates):
-            ax.text(
-                bar.get_x() + bar.get_width() / 2.0,
-                min(acc + 6, 96),
-                f"{acc:.1f}%\n(Pred YES: {pyr:.0f}%)",
-                ha="center",
-                va="bottom",
-                fontsize=9,
-                fontweight="bold",
-            )
-        ax.set_xticks(range(len(labels)))
-        ax.set_xticklabels(labels)
-    ax.axhline(50, color=PALETTE["chance"], linestyle="--", linewidth=1.1)
-    ax.set_ylim(0, 112)
-    ax.set_ylabel("Accuracy (%)")
-    ax.set_title("B. Chain Parity & Acceptance Bias Test")
+    for i, answer in enumerate(("yes", "no")):
+        for x, (shape, *_) in enumerate(SHAPES):
+            rows = summary[(summary["shape"] == shape) & (summary["binary_label"] == answer)]
+            if len(rows):
+                _bar_with_ci(
+                    ax,
+                    x + (i - 0.5) * 0.38,
+                    rows["final_pred_int"],
+                    PALETTE[answer],
+                    f"correct answer: {answer}" if x == 0 else None,
+                )
+    ax.set_xticks(range(2), [label for _, label, _ in SHAPES])
+    ax.set(ylim=(0, 105), ylabel='Model says "yes" (%)', title="Does the answer follow the truth?")
+    ax.legend()
 
-    # Panel C: Ordered vs. Shuffled & Clean vs. With Irrelevant
     ax = axes[2]
-    factor_specs = [
-        ("Ordered", summary_df[summary_df["is_ordered"]]),
-        ("Shuffled", summary_df[~summary_df["is_ordered"]]),
-        ("No Irrel.", summary_df[~summary_df["has_irrelevant"]]),
-        ("With Irrel.", summary_df[summary_df["has_irrelevant"]]),
+    conditions = [
+        ("main witness\nfirst", summary["is_ordered"]),
+        ("shuffled", ~summary["is_ordered"]),
+        ("no irrelevant\ntestimony", ~summary["has_irrelevant"]),
+        ("with irrelevant\ntestimony", summary["has_irrelevant"]),
     ]
-    f_labels, f_means, f_lo, f_hi = [], [], [], []
-    f_colors = [PALETTE["linear_attn"], "#7aa6d6", PALETTE["yes"], "#e69f66"]
-    for lbl, sub in factor_specs:
-        if len(sub):
-            m, lo, hi = bootstrap_ci(sub["final_correct"].to_numpy(), n_boot=500)
-            f_labels.append(f"{lbl}\n(n={len(sub)})")
-            f_means.append(100 * m)
-            f_lo.append(100 * (m - lo))
-            f_hi.append(100 * (hi - m))
-    bars = ax.bar(
-        range(len(f_labels)),
-        f_means,
-        yerr=[f_lo, f_hi],
-        color=f_colors[: len(f_labels)],
-        capsize=4,
-        edgecolor="white",
-    )
-    for bar, val in zip(bars, f_means):
-        ax.text(
-            bar.get_x() + bar.get_width() / 2.0,
-            min(val + 3, 98),
-            f"{val:.1f}%",
-            ha="center",
-            va="bottom",
-            fontsize=9,
-            fontweight="bold",
-        )
-    ax.axhline(50, color=PALETTE["chance"], linestyle="--", linewidth=1.1)
-    ax.set_xticks(range(len(f_labels)))
-    ax.set_xticklabels(f_labels)
-    ax.set_ylim(0, 112)
-    ax.set_ylabel("Accuracy (%)")
-    ax.set_title("C. Ordering & Irrelevant Testimony Effects")
+    for x, (_, rows) in enumerate(conditions):
+        if rows.any():
+            _bar_with_ci(ax, x, summary.loc[rows, "final_pred_int"], PALETTE["linear_attention"])
+    ax.set_xticks(range(4), [label for label, _ in conditions])
+    ax.set(ylim=(0, 105), ylabel='Model says "yes" (%)', title="What moves the answer?")
 
-    overall_acc = 100 * summary_df["final_correct"].mean()
-    overall_f1 = 100 * compute_macro_f1(summary_df["label_int"], summary_df["final_pred_int"])
-    yes_rate = 100 * summary_df["final_pred_int"].mean()
-    fig.suptitle(
-        f"No-CoT Behavioral Baseline ({model_id}) — Acc: {overall_acc:.1f}% | Macro-F1: {overall_f1:.1f}% | Pred-YES Rate: {yes_rate:.1f}%",
-        fontsize=13,
-        fontweight="bold",
-        y=1.03,
-    )
-    fig.tight_layout()
-    _save_if_requested(fig, save_path)
+    accuracy = 100 * summary["final_correct"].mean()
+    f1 = 100 * macro_f1(summary["label_int"], summary["final_pred_int"])
+    fig.suptitle(f"{model_id}, quick answers: {accuracy:.1f}% correct, macro-F1 {f1:.1f}%, n={len(summary)}")
     return fig
 
 
-def plot_logit_lens_trajectories(
-    per_layer_df: pd.DataFrame,
-    full_attn_layers: list[int],
-    model_id: str,
-    seed: int = 42,
-    save_path: Optional[str | Path] = None,
-) -> plt.Figure:
-    """Fig 3: Core Logit Lens trajectories across all layers with hybrid markers."""
-    set_publication_style()
-    dec = per_layer_df[per_layer_df["layer"] >= 0].copy()
-    layers = sorted(dec["layer"].unique())
-
-    fig, axes = plt.subplots(1, 3, figsize=(17.5, 5.2))
-
-    # Panel A: Mean logit("yes") - logit("no") by Ground Truth & Correctness
-    ax = axes[0]
-    _add_full_attn_markers(ax, full_attn_layers)
-    groups = [
-        ("yes", 1, PALETTE["yes"], "-", "True YES (Final Correct)"),
-        ("yes", 0, PALETTE["yes"], ":", "True YES (Final Wrong)"),
-        ("no", 1, PALETTE["no"], "-", "True NO (Final Correct)"),
-        ("no", 0, PALETTE["no"], ":", "True NO (Final Wrong)"),
-    ]
-    final_correct_map = (
-        dec[dec["layer"] == max(layers)].set_index("id")["correct"].to_dict()
+def _auc_line(ax: plt.Axes, scores: pd.DataFrame, color: str, label: str, style: str = "-") -> None:
+    ax.plot(scores["layer"], 100 * scores["auc"], color=color, linestyle=style, linewidth=2, label=label)
+    ax.fill_between(
+        scores["layer"], 100 * scores["low"], 100 * scores["high"], color=color, alpha=0.15, linewidth=0
     )
-    dec["final_correct"] = dec["id"].map(final_correct_map)
 
-    for lbl, fc, color, ls, title in groups:
-        sub = dec[(dec["binary_label"] == lbl) & (dec["final_correct"] == fc)]
-        if sub["id"].nunique() < 2:
+
+def _auc_axis(ax: plt.Axes, n_layers: int, full_layers: Sequence[int]) -> None:
+    mark_full_attention(ax, full_layers)
+    ax.axhline(50, color=PALETTE["chance"], linestyle=":")
+    layer_axis(ax, n_layers)
+    ax.set(ylim=(30, 102), ylabel="AUC (%, 50 = coin flip)")
+
+
+def plot_layer_curves(
+    per_layer: pd.DataFrame, summary: pd.DataFrame, full_layers: Sequence[int], lens_name: str = "Plain"
+) -> plt.Figure:
+    """Figure 3: the shared swing of the gap, and what the gap can really tell apart."""
+    use_style()
+    gaps = gap_by_layer(per_layer, summary)
+    layers = np.array(gaps.columns)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6))
+
+    ax = axes[0]
+    mark_full_attention(ax, full_layers, label=True)
+    for answer in ("yes", "no"):
+        inside = gaps[(summary["final_pred"] == answer).to_numpy()]
+        if len(inside) < 2:
             continue
-        stats_l = sub.groupby("layer")["logit_diff"].agg(["mean", "sem"]).reindex(layers)
+        mean, margin = inside.mean(), 1.96 * inside.sem()
         ax.plot(
             layers,
-            stats_l["mean"],
-            color=color,
-            linestyle=ls,
-            linewidth=2.2 if ls == "-" else 1.7,
-            label=f"{title} (n={sub['id'].nunique()})",
+            mean,
+            color=PALETTE[answer],
+            linewidth=2,
+            label=f'finally says "{answer}" (n={len(inside)})',
         )
-        ax.fill_between(
-            layers,
-            stats_l["mean"] - 1.96 * stats_l["sem"],
-            stats_l["mean"] + 1.96 * stats_l["sem"],
-            color=color,
-            alpha=0.14 if ls == "-" else 0.08,
-        )
-    ax.axhline(0, color="#222222", linewidth=1.0, linestyle="-")
-    ax.set_xlabel("Decoder Layer")
-    ax.set_ylabel('Logit Diff: logit("yes") − logit("no")')
-    ax.set_title("A. Answer Logit Trajectory (±95% SEM)")
-    ax.legend(loc="best", fontsize=8.3)
+        ax.fill_between(layers, mean - margin, mean + margin, color=PALETTE[answer], alpha=0.2, linewidth=0)
+    ax.axhline(0, color="black", linewidth=0.8)
+    layer_axis(ax, len(layers))
+    ax.set(ylabel='Gap: logit("yes") − logit("no")', title="All puzzles swing together")
+    ax.legend()
 
-    # Panel B: Layer-by-layer Accuracy & Macro-F1 vs Shuffled-Label Control
     ax = axes[1]
-    _add_full_attn_markers(ax, full_attn_layers, label_once=False)
-    rng = np.random.default_rng(seed)
-    accs, f1s, ctrl_accs = [], [], []
-    id_labels = dec.drop_duplicates("id").set_index("id")["binary_label"]
-    shuffled_map = dict(zip(id_labels.index, rng.permutation(id_labels.values)))
+    _auc_axis(ax, len(layers), full_layers)
+    for target in ("own answer", "correct answer"):
+        _auc_line(ax, auc_by_layer(per_layer, summary, target), PALETTE[target], TARGET_NAMES[target])
+    ax.set_title("What the gap can tell apart (95% interval)")
+    ax.legend(loc="upper left")
 
-    for l in layers:
-        sub = dec[dec["layer"] == l]
-        y_true = (sub["binary_label"] == "yes").astype(int).to_numpy()
-        y_pred = (sub["pred_binary"] == "yes").astype(int).to_numpy()
-        accs.append(100.0 * np.mean(y_true == y_pred))
-        f1s.append(100.0 * compute_macro_f1(y_true, y_pred))
-        y_shuf = np.array([1 if shuffled_map[i] == "yes" else 0 for i in sub["id"]])
-        ctrl_accs.append(100.0 * np.mean(y_shuf == y_pred))
-
-    ax.plot(layers, accs, color=PALETTE["chain"], linewidth=2.3, label="Accuracy (%)")
-    ax.plot(layers, f1s, color=PALETTE["star_tree"], linewidth=2.0, linestyle="-.", label="Macro-F1 (%)")
-    ax.plot(layers, ctrl_accs, color=PALETTE["chance"], linewidth=1.5, linestyle=":", label="Shuffled-label control")
-    ax.axhline(50, color="#cccccc", linewidth=1.0)
-    ax.set_ylim(0, 105)
-    ax.set_xlabel("Decoder Layer")
-    ax.set_ylabel("Score (%)")
-    ax.set_title("B. Layer-wise Accuracy & Macro-F1")
-    ax.legend(loc="best")
-
-    # Panel C: Answer Subspace Alignment — P(yes)+P(no) & KL(p_final || p_layer)
     ax = axes[2]
-    _add_full_attn_markers(ax, full_attn_layers, label_once=False)
-    mass_mean = dec.groupby("layer")["p_answer_mass"].mean().reindex(layers)
-    kl_mean = dec.groupby("layer")["kl_to_final"].mean().reindex(layers)
-
-    l1 = ax.plot(
-        layers,
-        100.0 * mass_mean,
-        color=PALETTE["yes"],
-        linewidth=2.3,
-        label="P(yes) + P(no) mass (%)",
+    mark_full_attention(ax, full_layers)
+    mass = per_layer[per_layer["layer"] >= 0].groupby("layer")["p_answer_mass"].mean()
+    ax.plot(mass.index, 100 * mass, color=PALETTE["own answer"], linewidth=2)
+    layer_axis(ax, len(layers))
+    ax.set(
+        ylim=(0, 102),
+        ylabel="Chance given to any yes/no word (%)",
+        title="When the lens starts to read yes or no",
     )
-    ax.set_xlabel("Decoder Layer")
-    ax.set_ylabel("Answer Token Probability Mass (%)", color=PALETTE["yes"])
-    ax.tick_params(axis="y", labelcolor=PALETTE["yes"])
-    ax.set_ylim(0, 105)
-
-    ax_twin = ax.twinx()
-    l2 = ax_twin.plot(
-        layers,
-        kl_mean,
-        color=PALETTE["no"],
-        linewidth=2.0,
-        linestyle="--",
-        label="KL(final || layer) [nats]",
-    )
-    ax_twin.set_ylabel("KL Divergence to Final Layer (nats)", color=PALETTE["no"])
-    ax_twin.tick_params(axis="y", labelcolor=PALETTE["no"])
-    ax_twin.spines["top"].set_visible(False)
-
-    lines = l1 + l2
-    ax.legend(lines, [ln.get_label() for ln in lines], loc="center left")
-    ax.set_title("C. Answer Subspace Convergence")
-
-    fig.suptitle(
-        f"Logit Lens Layer-by-Layer Trajectories ({model_id}) — Dashed Magenta = Full-Attention Layers",
-        fontsize=13,
-        fontweight="bold",
-        y=1.03,
-    )
-    fig.tight_layout()
-    _save_if_requested(fig, save_path)
+    fig.suptitle(f"{lens_name} lens at the answer position")
     return fig
 
 
-def plot_depth_vs_layer_heatmap(
-    per_layer_df: pd.DataFrame,
-    summary_df: pd.DataFrame,
-    full_attn_layers: list[int],
-    model_id: str,
-    save_path: Optional[str | Path] = None,
+def plot_depth_by_layer(
+    per_layer: pd.DataFrame, summary: pd.DataFrame, lens_name: str = "Plain"
 ) -> plt.Figure:
-    """Fig 4: Core Hypothesis Test — Depth x Layer accuracy/margin heatmaps + emergence correlation."""
-    set_publication_style()
-    dec = per_layer_df[per_layer_df["layer"] >= 0].copy()
-    bins_present = [b for b in depth_bin_order() if b in set(dec["depth_bin"])]
-    layers = sorted(dec["layer"].unique())
-    full_set = set(full_attn_layers)
-    x_labels = [f"{l}*" if l in full_set else str(l) for l in layers]
+    """Figure 4: does the answer appear later for deeper puzzles?
 
-    fig = plt.figure(figsize=(17.5, 5.8))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.25, 1.25, 1.0], wspace=0.28)
-
-    # Panel A: Heatmap of Layer Accuracy by Depth Bin
-    ax1 = fig.add_subplot(gs[0, 0])
-    piv_acc = (
-        dec.pivot_table(index="depth_bin", columns="layer", values="correct", aggfunc="mean")
-        .reindex(index=bins_present, columns=layers)
-        * 100.0
-    )
-    sns.heatmap(
-        piv_acc,
-        ax=ax1,
-        cmap="RdYlGn",
-        vmin=0,
-        vmax=100,
-        xticklabels=x_labels,
-        yticklabels=True,
-        cbar_kws={"label": "Accuracy (%)"},
-    )
-    ax1.tick_params(axis="x", labelrotation=90, labelsize=7.5)
-    ax1.set_xlabel("Decoder Layer (* = Full Attention)")
-    ax1.set_ylabel("Graph Depth Bin")
-    ax1.set_title("A. Accuracy Heatmap: Depth × Layer")
-
-    # Panel B: Heatmap of Signed Logit Margin by Depth Bin
-    ax2 = fig.add_subplot(gs[0, 1])
-    piv_margin = (
-        dec.pivot_table(index="depth_bin", columns="layer", values="signed_margin", aggfunc="mean")
-        .reindex(index=bins_present, columns=layers)
-    )
-    vmax = float(np.nanpercentile(np.abs(piv_margin.to_numpy()), 95)) if piv_margin.size else 1.0
-    vmax = max(vmax, 1.0)
-    sns.heatmap(
-        piv_margin,
-        ax=ax2,
-        cmap="RdBu",
-        center=0.0,
-        vmin=-vmax,
-        vmax=vmax,
-        xticklabels=x_labels,
-        yticklabels=True,
-        cbar_kws={"label": "Signed Margin (+ = toward truth)"},
-    )
-    ax2.tick_params(axis="x", labelrotation=90, labelsize=7.5)
-    ax2.set_xlabel("Decoder Layer (* = Full Attention)")
-    ax2.set_ylabel("")
-    ax2.set_title("B. Signed Logit Margin: Depth × Layer")
-
-    # Panel C: Emergence Layer vs. Exact Graph Depth Scatter + Trend
-    ax3 = fig.add_subplot(gs[0, 2])
-    for shape, color, marker, label in [
-        ("chain", PALETTE["chain"], "o", "Chain (correct)"),
-        ("star_tree", PALETTE["star_tree"], "s", "Star Tree (correct)"),
-    ]:
-        sub = summary_df[
-            (summary_df["shape"] == shape) & (summary_df["final_correct"] == 1)
-        ].dropna(subset=["truth_emergence_layer"])
-        if len(sub):
-            ax3.scatter(
-                sub["depth"],
-                sub["truth_emergence_layer"],
-                c=color,
-                marker=marker,
-                alpha=0.55,
-                s=28,
-                label=f"{label} (n={len(sub)})",
-            )
-
-    correct_all = summary_df[summary_df["final_correct"] == 1].dropna(
-        subset=["truth_emergence_layer"]
-    )
-    if (
-        len(correct_all) >= 5
-        and correct_all["depth"].nunique() >= 2
-        and correct_all["truth_emergence_layer"].nunique() >= 2
-    ):
-        from scipy import stats as sp_stats
-
-        rho, pval = sp_stats.spearmanr(
-            correct_all["depth"], correct_all["truth_emergence_layer"]
-        )
-        # Binned median trend line
-        trend = correct_all.groupby("depth_bin").agg(
-            med_depth=("depth", "median"),
-            med_layer=("truth_emergence_layer", "median"),
-        ).sort_values("med_depth")
-        ax3.plot(
-            trend["med_depth"],
-            trend["med_layer"],
-            color="#111111",
-            linewidth=2.2,
-            marker="D",
-            markersize=5,
-            label=f"Bin median (ρ={rho:+.2f}, p={pval:.3g})",
-        )
-    for l in full_attn_layers:
-        ax3.axhline(l, color=PALETTE["full_attn"], linestyle="--", linewidth=0.7, alpha=0.25)
-    ax3.set_xlabel("Exact Graph Depth")
-    ax3.set_ylabel("Truth Emergence Layer (0..31)")
-    ax3.set_title("C. Emergence Layer vs. Graph Depth")
-    ax3.legend(loc="best", fontsize=8.3)
-
-    fig.suptitle(
-        f"Hypothesis Test: Does Answer Emergence Shift Deeper with Graph Depth? ({model_id})",
-        fontsize=13,
-        fontweight="bold",
-        y=1.03,
-    )
-    _save_if_requested(fig, save_path)
+    A staircase (deeper rows turning blue further right) would support step-by-step
+    reasoning. Grey rows have fewer than five puzzles of one kind.
+    """
+    use_style()
+    fig, axes = plt.subplots(1, 2, figsize=(15, 4), sharey=True)
+    for ax, target in zip(axes, ("own answer", "correct answer")):
+        scores = auc_by_depth(per_layer, summary, target)
+        image = percent_heatmap(ax, 100 * scores.to_numpy(), scores.index)
+        layer_axis(ax, scores.shape[1])
+        ax.set_title(f"Predicting {TARGET_NAMES[target]}")
+    axes[0].set_ylabel("Depth")
+    fig.colorbar(image, ax=axes, label="AUC (%, 50 = coin flip)", shrink=0.9)
+    fig.suptitle(f"{lens_name} lens: depth × layer")
     return fig
 
 
-def plot_hybrid_layer_contributions(
-    per_layer_df: pd.DataFrame,
-    full_attn_layers: list[int],
-    hybrid_stats: dict,
-    model_id: str,
-    save_path: Optional[str | Path] = None,
-) -> plt.Figure:
-    """Fig 5: Qwen3.5 Hybrid Diagnostic — Gated DeltaNet vs. Full-Attention layer updates."""
-    set_publication_style()
-    dec = per_layer_df[per_layer_df["layer"] >= 0].copy()
-    dec["abs_delta_ld"] = dec["delta_logit_diff"].abs()
-    layers = sorted(dec["layer"].unique())
-    full_set = set(full_attn_layers)
+def plot_layer_contributions(contributions: pd.DataFrame, lens_name: str = "Plain") -> plt.Figure:
+    """Figure 5: a big shared shift is not the same as adding information."""
+    use_style()
+    fig, axes = plt.subplots(1, 2, figsize=(15, 4.4))
+    is_full = contributions["layer_type"].str.contains("full")
+    colors = np.where(is_full, PALETTE["full_attention"], PALETTE["linear_attention"])
+    axes[0].bar(contributions["layer"], contributions["shared_shift"], color=colors)
+    axes[0].set(ylabel="Change of the average gap (logits)", title="Shift shared by all puzzles")
+    gain = 100 * contributions["auc_gain"]
+    axes[1].bar(contributions["layer"], gain, color=colors)
+    axes[1].errorbar(
+        contributions["layer"],
+        gain,
+        [gain - 100 * contributions["low"], 100 * contributions["high"] - gain],
+        fmt="none",
+        color="black",
+        linewidth=0.8,
+        capsize=2,
+    )
+    axes[1].set(
+        ylabel="Gain in AUC (points)", title="Information gained about the model's own answer (95% interval)"
+    )
+    for ax in axes:
+        ax.axhline(0, color="black", linewidth=0.8)
+        layer_axis(ax, int(contributions["layer"].max()) + 1)
+    axes[0].legend(
+        handles=[
+            mpatches.Patch(color=PALETTE["full_attention"], label="full attention"),
+            mpatches.Patch(color=PALETTE["linear_attention"], label="Gated DeltaNet"),
+        ]
+    )
+    fig.suptitle(f"{lens_name} lens: what each layer adds")
+    return fig
 
-    layer_agg = dec.groupby("layer", as_index=False).agg(
-        mean_abs_delta=("abs_delta_ld", "mean"),
-        sem_abs_delta=("abs_delta_ld", "sem"),
-        mean_signed_gain=("delta_signed_margin", "mean"),
-        sem_signed_gain=("delta_signed_margin", "sem"),
-    ).sort_values("layer")
-    bar_colors = [
-        PALETTE["full_attn"] if int(l) in full_set else PALETTE["linear_attn"]
-        for l in layer_agg["layer"]
+
+def plot_condition_curves(
+    per_layer: pd.DataFrame, summary: pd.DataFrame, full_layers: Sequence[int]
+) -> plt.Figure:
+    """Figure 6: is the correct answer readable in any kind of puzzle?"""
+    use_style()
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2), sharey=True)
+    splits = [
+        ("shape", {"chain": "chains", "star_tree": "star trees"}),
+        ("is_ordered", {True: "main witness first", False: "shuffled"}),
+        ("has_irrelevant", {False: "no irrelevant testimony", True: "with irrelevant testimony"}),
     ]
+    gaps = gap_by_layer(per_layer, summary).to_numpy()
+    for ax, (column, names) in zip(axes, splits):
+        _auc_axis(ax, gaps.shape[1], full_layers)
+        for (value, name), color in zip(names.items(), (PALETTE["chain"], PALETTE["no"])):
+            inside = (summary[column] == value).to_numpy()
+            if inside.sum() >= 10:
+                scores = auc(gaps[inside], summary["label_int"].to_numpy()[inside])
+                ax.plot(100 * scores, color=color, linewidth=2, label=f"{name} (n={inside.sum()})")
+        ax.legend(loc="upper left")
+    fig.suptitle("Predicting the correct answer, by kind of puzzle")
+    return fig
 
-    fig, axes = plt.subplots(1, 2, figsize=(16, 5.2))
 
-    # Panel A: Per-layer |Δ logit_diff| magnitude
+def plot_token_grids(
+    grids: Sequence[TokenGrid], full_layers: Sequence[int], layer_step: int = 2
+) -> plt.Figure:
+    """Figure 7: the top word at every layer (rows) and prompt token (columns).
+
+    Colour shows the yes/no gap. The boxed column is the answer position.
+    """
+    use_style()
+    n_layers, n_tokens = grids[0].gap.shape
+    shown = sorted({*range(0, n_layers, layer_step), *full_layers, n_layers - 1})
+    fig, axes = plt.subplots(
+        1,
+        len(grids),
+        squeeze=False,
+        sharey=True,
+        figsize=(max(9, 0.62 * n_tokens) * len(grids), 0.36 * len(shown) + 2),
+    )
+    for ax, grid in zip(axes[0], grids):
+        gap = grid.gap[shown]
+        limit = max(float(np.percentile(np.abs(gap), 97)), 2.0)
+        image = ax.imshow(gap, aspect="auto", cmap="BrBG", vmin=-limit, vmax=limit)
+        for row, layer in enumerate(shown):
+            for column in range(n_tokens):
+                ax.text(
+                    column,
+                    row,
+                    cell_text(grid.top_tokens[layer][column], 7),
+                    ha="center",
+                    va="center",
+                    fontsize=7,
+                    color="white" if abs(gap[row, column]) > 0.65 * limit else "black",
+                )
+        ax.add_patch(mpatches.Rectangle((n_tokens - 1.5, -0.5), 1, len(shown), fill=False, linewidth=2))
+        ax.set_xticks(
+            range(n_tokens),
+            [cell_text(t, 12) for t in grid.prompt_tokens],
+            rotation=50,
+            ha="right",
+            fontsize=8,
+        )
+        ax.set_yticks(
+            range(len(shown)),
+            [f"L{layer}{'*' if layer in full_layers else ''}" for layer in shown],
+            fontsize=8,
+        )
+        ax.set_title(
+            f"{grid.lens_name} lens, {grid.puzzle.id} (depth {grid.puzzle.depth}): "
+            f"correct {grid.puzzle.binary_label}, model {grid.final_answer}"
+        )
+        fig.colorbar(image, ax=ax, label='brown = "no", green = "yes"', fraction=0.03, pad=0.01)
+    axes[0, 0].set_ylabel("Layer (* = full attention)")
+    return fig
+
+
+def plot_tuned_lens_fit(
+    scores: pd.DataFrame, per_layer_by_lens: Mapping[str, pd.DataFrame], full_layers: Sequence[int]
+) -> plt.Figure:
+    """Figure 8: does the trained map beat the bias-only control on unseen tokens?"""
+    use_style()
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.4))
+    styles = {name: style for name, style in zip(per_layer_by_lens, (":", "--", "-"))}
+    first = scores[scores["lens"] == scores["lens"].iloc[0]]
     ax = axes[0]
-    ax.bar(
-        layer_agg["layer"],
-        layer_agg["mean_abs_delta"],
-        yerr=1.96 * layer_agg["sem_abs_delta"].fillna(0),
-        color=bar_colors,
-        capsize=2,
-        edgecolor="white",
-    )
-    ax.set_xticks(layers)
-    ax.set_xticklabels([str(l) for l in layers], fontsize=8)
-    ax.set_xlabel("Decoder Layer Index")
-    ax.set_ylabel("Mean |Δ logit_diff| per Layer")
-    p_abs = hybrid_stats.get("mannwhitney_abs_delta_p", float("nan"))
-    ax.set_title(
-        f"A. Magnitude of Logit-Diff Update per Layer (Full vs. Linear MWU p={p_abs:.3g})"
-    )
-
-    # Panel B: Per-layer signed correctness gain Δ(signed_margin)
-    ax = axes[1]
-    ax.bar(
-        layer_agg["layer"],
-        layer_agg["mean_signed_gain"],
-        yerr=1.96 * layer_agg["sem_signed_gain"].fillna(0),
-        color=bar_colors,
-        capsize=2,
-        edgecolor="white",
-    )
-    ax.axhline(0, color="#222222", linewidth=1.0)
-    ax.set_xticks(layers)
-    ax.set_xticklabels([str(l) for l in layers], fontsize=8)
-    ax.set_xlabel("Decoder Layer Index")
-    ax.set_ylabel("Mean Δ Signed Margin (+ = pushes toward truth)")
-    p_sg = hybrid_stats.get("mannwhitney_signed_gain_p", float("nan"))
-    ax.set_title(
-        f"B. Signed Correctness Gain per Layer (Full vs. Linear MWU p={p_sg:.3g})"
-    )
-
-    full_patch = mpatches.Patch(
-        color=PALETTE["full_attn"],
-        label=f"Full Attention ({len(full_set)} layers) — mean |Δ|={hybrid_stats.get('full_mean_abs_delta', float('nan')):.2f}",
-    )
-    lin_patch = mpatches.Patch(
-        color=PALETTE["linear_attn"],
-        label=f"Gated DeltaNet Linear ({len(layers) - len(full_set)} layers) — mean |Δ|={hybrid_stats.get('linear_mean_abs_delta', float('nan')):.2f}",
-    )
-    fig.legend(
-        handles=[full_patch, lin_patch],
-        loc="upper center",
-        ncol=2,
-        frameon=True,
-        bbox_to_anchor=(0.5, 0.99),
-    )
-    fig.suptitle(
-        f"Hybrid Architecture Attribution: Which Layers Drive the Decision? ({model_id})",
-        fontsize=13,
-        fontweight="bold",
-        y=1.06,
-    )
-    fig.tight_layout()
-    _save_if_requested(fig, save_path)
+    ax.plot(first["layer"], first["val_kl_plain"], color="black", linestyle=":", label="Plain")
+    for name, rows in scores.groupby("lens", sort=False):
+        ax.plot(rows["layer"], rows["val_kl"], color="black", linestyle=styles.get(name, "-"), label=name)
+    ax.set_title("Unseen puzzles, all kinds of tokens")
+    for name, table in per_layer_by_lens.items():
+        kl = table[table["layer"] >= 0].groupby("layer")["kl_to_final"].mean()
+        axes[1].plot(kl.index, kl, color="black", linestyle=styles[name], label=name)
+    axes[1].set_title("Evaluation puzzles, answer position only")
+    for ax in axes:
+        mark_full_attention(ax, full_layers)
+        layer_axis(ax, int(first["layer"].max()) + 2)
+        ax.set_ylabel("Distance to the final output (KL, nats)")
+        ax.set_ylim(bottom=0)
+        ax.legend()
     return fig
 
 
-def plot_failure_autopsy(
-    per_layer_df: pd.DataFrame,
-    summary_df: pd.DataFrame,
-    full_attn_layers: list[int],
-    model_id: str,
-    max_spaghetti: int = 25,
-    save_path: Optional[str | Path] = None,
+def plot_lens_comparison(
+    per_layer_by_lens: Mapping[str, pd.DataFrame], summary: pd.DataFrame, full_layers: Sequence[int]
 ) -> plt.Figure:
-    """Fig 6: Quadrant spaghetti trajectories (TP/TN/FP/FN) + sign-flip distribution."""
-    set_publication_style()
-    dec = per_layer_df[per_layer_df["layer"] >= 0].copy()
-    quad_map = summary_df.set_index("id")["outcome_quadrant"].to_dict()
-    dec["outcome_quadrant"] = dec["id"].map(quad_map)
-    layers = sorted(dec["layer"].unique())
-
-    fig = plt.figure(figsize=(16.5, 8.2))
-    gs = fig.add_gridspec(2, 3, width_ratios=[1.1, 1.1, 0.95], hspace=0.35, wspace=0.28)
-
-    quads = [
-        ("TP (True YES -> Pred YES)", (0, 0), PALETTE["yes"]),
-        ("TN (True NO -> Pred NO)", (0, 1), PALETTE["chain"]),
-        ("FP (True NO -> Pred YES)", (1, 0), PALETTE["no"]),
-        ("FN (True YES -> Pred NO)", (1, 1), PALETTE["star_tree"]),
-    ]
-
-    y_lim_val = max(
-        float(np.nanpercentile(np.abs(dec["logit_diff"].to_numpy()), 98)) if len(dec) else 5.0,
-        2.0,
-    )
-    for title, (r, c), color in quads:
-        ax = fig.add_subplot(gs[r, c])
-        _add_full_attn_markers(ax, full_attn_layers, label_once=False)
-        sub = dec[dec["outcome_quadrant"] == title]
-        ids = list(sub["id"].unique())
-        if ids:
-            for pid in ids[:max_spaghetti]:
-                p_sub = sub[sub["id"] == pid].sort_values("layer")
-                ax.plot(p_sub["layer"], p_sub["logit_diff"], color=color, alpha=0.22, linewidth=1.0)
-            mean_curve = sub.groupby("layer")["logit_diff"].mean().reindex(layers)
-            ax.plot(layers, mean_curve, color="#111111", linewidth=2.4, label="Quadrant mean")
-        ax.axhline(0, color="#333333", linewidth=1.0, linestyle="--")
-        ax.set_ylim(-y_lim_val * 1.1, y_lim_val * 1.1)
-        ax.set_title(f"{title} (n={len(ids)})", fontsize=10.5)
-        ax.set_xlabel("Decoder Layer")
-        ax.set_ylabel('logit("yes") − logit("no")')
-
-    # Right column top: Sign-flip histogram (correct vs incorrect)
-    ax_flips = fig.add_subplot(gs[0, 2])
-    max_flip = int(summary_df["n_flips"].max()) if len(summary_df) else 5
-    bins = np.arange(-0.5, max(max_flip, 4) + 1.5, 1.0)
-    for fc, col, lbl in [
-        (1, PALETTE["correct"], "Correct"),
-        (0, PALETTE["wrong"], "Wrong"),
-    ]:
-        sub = summary_df[summary_df["final_correct"] == fc]
-        if len(sub):
-            ax_flips.hist(
-                sub["n_flips"],
-                bins=bins,
-                alpha=0.65,
-                color=col,
-                edgecolor="white",
-                label=f"{lbl} (mean={sub['n_flips'].mean():.1f})",
+    """Figure 9: which lens sees the model's own answer earliest, and does any see the correct one?"""
+    use_style()
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), sharey=True)
+    n_layers = 1 + max(int(table["layer"].max()) for table in per_layer_by_lens.values())
+    for ax, target in zip(axes, ("own answer", "correct answer")):
+        _auc_axis(ax, n_layers, full_layers)
+        for (name, table), style in zip(per_layer_by_lens.items(), (":", "--", "-")):
+            scores = auc_by_layer(table, summary, target, n_boot=300)
+            ax.plot(
+                scores["layer"],
+                100 * scores["auc"],
+                color=PALETTE[target],
+                linestyle=style,
+                linewidth=2,
+                label=name,
             )
-    ax_flips.set_xlabel("Sign Flips Across Layers 0..31")
-    ax_flips.set_ylabel("Number of Puzzles")
-    ax_flips.set_title("Parity-Flip Activity Across Layers")
-    ax_flips.legend()
-
-    # Right column bottom: "Lost Correct Answer" diagnostic (peak layer vs final layer)
-    ax_lost = fig.add_subplot(gs[1, 2])
-    wrong_df = summary_df[summary_df["final_correct"] == 0]
-    if len(wrong_df):
-        ax_lost.scatter(
-            wrong_df["peak_correct_layer"],
-            wrong_df["peak_signed_margin"],
-            c=np.where(wrong_df["lost_correct_answer"], PALETTE["full_attn"], PALETTE["neutral"]),
-            alpha=0.75,
-            s=36,
-        )
-        ax_lost.axhline(0.5, color=PALETTE["full_attn"], linestyle="--", linewidth=1.0)
-        n_lost = int(wrong_df["lost_correct_answer"].sum())
-        ax_lost.set_title(
-            f"Errors That Knew Answer Earlier: {n_lost}/{len(wrong_df)}"
-        )
-    else:
-        ax_lost.set_title("Errors That Knew Answer Earlier: 0/0")
-    ax_lost.set_xlabel("Layer with Peak Correct Margin")
-    ax_lost.set_ylabel("Peak Signed Margin (on Error Puzzles)")
-
-    fig.suptitle(
-        f"Failure Mode & Bias Autopsy ({model_id}) — Individual & Mean Logit Trajectories",
-        fontsize=13.5,
-        fontweight="bold",
-        y=0.98,
-    )
-    _save_if_requested(fig, save_path)
-    return fig
-
-
-def plot_condition_breakdowns(
-    per_layer_df: pd.DataFrame,
-    full_attn_layers: list[int],
-    model_id: str,
-    save_path: Optional[str | Path] = None,
-) -> plt.Figure:
-    """Fig 7: Layer accuracy & signed-margin curves across structural conditions."""
-    set_publication_style()
-    dec = per_layer_df[per_layer_df["layer"] >= 0].copy()
-    layers = sorted(dec["layer"].unique())
-
-    fig, axes = plt.subplots(1, 3, figsize=(17.0, 4.9))
-    panels = [
-        (
-            axes[0],
-            "shape",
-            [("chain", PALETTE["chain"], "Linear Chain"), ("star_tree", PALETTE["star_tree"], "Star Tree")],
-            "A. Graph Shape: Chain vs. Star Tree",
-        ),
-        (
-            axes[1],
-            "is_ordered",
-            [(True, PALETTE["linear_attn"], "Ordered (root-first)"), (False, PALETTE["no"], "Shuffled Order")],
-            "B. Testimony Order: Ordered vs. Shuffled",
-        ),
-        (
-            axes[2],
-            "has_irrelevant",
-            [(False, PALETTE["yes"], "No Irrelevant Testimony"), (True, PALETTE["no"], "With Irrelevant Testimony")],
-            "C. Distractor Noise: Clean vs. Irrelevant",
-        ),
-    ]
-
-    for ax, col, specs, title in panels:
-        _add_full_attn_markers(ax, full_attn_layers, label_once=False)
-        for val, color, lbl in specs:
-            sub = dec[dec[col] == val]
-            if len(sub) == 0:
-                continue
-            acc_l = sub.groupby("layer")["correct"].mean().reindex(layers) * 100.0
-            n_puz = sub["id"].nunique()
-            ax.plot(layers, acc_l, color=color, linewidth=2.2, label=f"{lbl} (n={n_puz})")
-        ax.axhline(50, color=PALETTE["chance"], linestyle=":", linewidth=1.0)
-        ax.set_ylim(0, 105)
-        ax.set_xlabel("Decoder Layer")
-        ax.set_ylabel("Layer Accuracy (%)")
-        ax.set_title(title)
-        ax.legend(loc="best")
-
-    fig.suptitle(
-        f"Structural Condition Breakdowns Across Layers ({model_id})",
-        fontsize=13,
-        fontweight="bold",
-        y=1.03,
-    )
-    fig.tight_layout()
-    _save_if_requested(fig, save_path)
-    return fig
-
-
-def plot_token_by_layer_grid(
-    result: FullSequenceLogitLens,
-    full_attn_layers: list[int],
-    layer_stride: int = 2,
-    save_path: Optional[str | Path] = None,
-) -> plt.Figure:
-    """Fig 8: Classic 2D Logit Lens Grid (Layers × Tokens) with top-1 token text overlays."""
-    set_publication_style()
-    n_total_rows = len(result.layer_labels)
-    # Always include emb (0), full-attention layers, strided layers, and final layer
-    keep_rows = sorted(
-        set([0, n_total_rows - 1])
-        | set(range(1, n_total_rows, layer_stride))
-        | {l + 1 for l in full_attn_layers if (l + 1) < n_total_rows}
-    )
-
-    ld_mat = result.logit_diff[keep_rows, :]
-    tok_grid = [result.top1_tokens[i] for i in keep_rows]
-    full_set = set(full_attn_layers)
-    y_labels = []
-    for i in keep_rows:
-        lbl = result.layer_labels[i]
-        if i > 0 and (i - 1) in full_set:
-            lbl = f"{lbl} *"
-        y_labels.append(lbl)
-
-    n_rows, n_cols = ld_mat.shape
-    fig_w = max(12.0, n_cols * 0.72)
-    fig_h = max(6.5, n_rows * 0.42)
-    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
-
-    vmax = max(float(np.nanpercentile(np.abs(ld_mat), 97)), 2.0)
-    cmap = plt.get_cmap("RdYlGn")
-    norm = mcolors.TwoSlopeNorm(vmin=-vmax, vcenter=0.0, vmax=vmax)
-
-    im = ax.imshow(ld_mat, aspect="auto", cmap=cmap, norm=norm)
-    cbar = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02)
-    cbar.set_label('logit("yes") − logit("no")   [Red = NO, Green = YES]')
-
-    for r in range(n_rows):
-        for c in range(n_cols):
-            val = ld_mat[r, c]
-            txt = tok_grid[r][c].strip() or "_"
-            if len(txt) > 7:
-                txt = txt[:6] + "…"
-            # Choose readable text contrast based on background intensity
-            text_color = "white" if abs(val) > 0.62 * vmax else "#111111"
-            ax.text(
-                c,
-                r,
-                txt,
-                ha="center",
-                va="center",
-                fontsize=7.3,
-                color=text_color,
-                fontweight="bold" if c == n_cols - 1 else "normal",
-            )
-
-    # Highlight the final answer column with a bold frame
-    rect = mpatches.Rectangle(
-        (n_cols - 1.5, -0.5),
-        1.0,
-        n_rows,
-        fill=False,
-        edgecolor="#111111",
-        linewidth=2.2,
-    )
-    ax.add_patch(rect)
-
-    ax.set_xticks(range(n_cols))
-    ax.set_xticklabels(result.input_tokens, rotation=45, ha="right", fontsize=8.5)
-    ax.set_yticks(range(n_rows))
-    ax.set_yticklabels(y_labels, fontsize=8.5)
-    ax.set_xlabel("Prompt Tokens (last window ending at answer position, boxed)")
-    ax.set_ylabel("Layer (* = Full Attention)")
-
-    p = result.puzzle
-    verdict = "CORRECT" if result.final_correct else "WRONG"
-    ax.set_title(
-        f"2D Logit Lens: {p.id} | {p.shape} (depth={p.depth}, ordered={p.is_ordered}) | "
-        f"True={p.binary_label.upper()}, Pred={result.final_pred.upper()} ({verdict})",
-        fontsize=11.5,
-        fontweight="bold",
-        pad=12,
-    )
-    fig.tight_layout()
-    _save_if_requested(fig, save_path)
+        ax.set_title(f"Predicting {TARGET_NAMES[target]}")
+        ax.legend(loc="upper left")
     return fig

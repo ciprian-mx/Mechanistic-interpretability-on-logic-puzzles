@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 
 @dataclass
@@ -26,7 +27,7 @@ def format_binary_chat_prompt(
     binary_prompt: str,
     enable_thinking: bool = False,
     assistant_prefill: str = "Answer:",
-    system_prompt: Optional[str] = None,
+    system_prompt: str | None = None,
 ) -> str:
     """Format a PART binary prompt into a direct-answer chat prompt.
 
@@ -73,64 +74,79 @@ def resolve_yes_no_tokens(
     tokenizer: Any,
     assistant_prefill: str = "Answer:",
 ) -> YesNoTokens:
-    """Inspect and resolve single-token IDs for 'yes' and 'no' answer variants.
+    """Find the token ids of "yes" and "no" in every spelling that is one token.
 
-    Checks leading-space and bare capitalization variants, verifies single-token
-    encoding, selects the natural primary pair given ``assistant_prefill``, and
-    returns deduplicated variant sets for log-sum-exp robustness checks.
+    The primary pair is the first spelling for which BOTH words are one token, so
+    the two sides always match (" yes" with " no", never " Yes" with " no"). The
+    other spellings are returned as variants, for a robustness check.
     """
-    expects_leading_space = bool(assistant_prefill) and not assistant_prefill[-1].isspace()
-
-    if expects_leading_space:
-        yes_candidates = [" yes", " Yes", "yes", "Yes", " YES", "YES"]
-        no_candidates = [" no", " No", "no", "No", " NO", "NO"]
-    else:
-        yes_candidates = ["yes", "Yes", " yes", " Yes", "YES", " YES"]
-        no_candidates = ["no", "No", " no", " No", "NO", " NO"]
+    after_prefill_comes_a_space = bool(assistant_prefill) and not assistant_prefill[-1].isspace()
+    lead, other = (" ", "") if after_prefill_comes_a_space else ("", " ")
+    spellings = [
+        (lead + "yes", lead + "no"),
+        (lead + "Yes", lead + "No"),
+        (other + "yes", other + "no"),
+        (other + "Yes", other + "No"),
+        (lead + "YES", lead + "NO"),
+        (other + "YES", other + "NO"),
+    ]
 
     inspection_rows: list[dict[str, Any]] = []
 
-    def _collect(candidates: list[str], polarity: str) -> tuple[list[int], list[str]]:
-        ids: list[int] = []
-        strs: list[str] = []
-        seen: set[int] = set()
-        for text in candidates:
-            encoded = tokenizer.encode(text, add_special_tokens=False)
-            is_single = len(encoded) == 1
-            decoded = [tokenizer.decode([tid]) for tid in encoded]
-            inspection_rows.append(
-                {
-                    "polarity": polarity,
-                    "candidate": repr(text),
-                    "token_ids": encoded,
-                    "n_tokens": len(encoded),
-                    "is_single_token": is_single,
-                    "decoded_pieces": decoded,
-                }
-            )
-            if is_single and encoded[0] not in seen:
-                seen.add(encoded[0])
-                ids.append(int(encoded[0]))
-                strs.append(text)
-        return ids, strs
-
-    yes_ids, yes_strs = _collect(yes_candidates, "yes")
-    no_ids, no_strs = _collect(no_candidates, "no")
-
-    if not yes_ids or not no_ids:
-        raise ValueError(
-            "Could not find single-token encodings for both 'yes' and 'no'. "
-            f"Inspection: {inspection_rows}"
+    def single_token_id(text: str, polarity: str) -> int | None:
+        ids = tokenizer.encode(text, add_special_tokens=False)
+        pieces = [tokenizer.decode([i]) for i in ids]
+        # Decoding back rules out an "unknown word" token, which would stand for anything.
+        is_single = len(ids) == 1 and pieces[0].strip() == text.strip()
+        inspection_rows.append(
+            {
+                "polarity": polarity,
+                "candidate": repr(text),
+                "token_ids": ids,
+                "n_tokens": len(ids),
+                "is_single_token": is_single,
+                "decoded_pieces": pieces,
+            }
         )
+        return int(ids[0]) if is_single else None
 
+    yes: dict[int, str] = {}
+    no: dict[int, str] = {}
+    primary: tuple[int, str, int, str] | None = None
+    for yes_text, no_text in spellings:
+        yes_id = single_token_id(yes_text, "yes")
+        no_id = single_token_id(no_text, "no")
+        if yes_id is not None:
+            yes.setdefault(yes_id, yes_text)
+        if no_id is not None:
+            no.setdefault(no_id, no_text)
+        if primary is None and yes_id is not None and no_id is not None:
+            primary = (yes_id, yes_text, no_id, no_text)
+
+    if primary is None:
+        raise ValueError(
+            f"No spelling of yes/no is a single token on both sides. Inspection: {inspection_rows}"
+        )
     return YesNoTokens(
-        yes_primary_id=yes_ids[0],
-        yes_primary_str=yes_strs[0],
-        no_primary_id=no_ids[0],
-        no_primary_str=no_strs[0],
-        yes_variant_ids=yes_ids,
-        yes_variant_strs=yes_strs,
-        no_variant_ids=no_ids,
-        no_variant_strs=no_strs,
+        yes_primary_id=primary[0],
+        yes_primary_str=primary[1],
+        no_primary_id=primary[2],
+        no_primary_str=primary[3],
+        yes_variant_ids=list(yes),
+        yes_variant_strs=list(yes.values()),
+        no_variant_ids=list(no),
+        no_variant_strs=list(no.values()),
         inspection_rows=inspection_rows,
     )
+
+
+# "Answer: yes or no" only repeats the instruction, so it does not count.
+_FINAL_ANSWER = re.compile(
+    r"answer\s*[:\-]?\s*[\s*_\"'`(\[{]*\b(yes|no)\b(?!\s+or\s+(?:yes|no)\b)", re.IGNORECASE
+)
+
+
+def parse_final_answer(text: str) -> str | None:
+    """Return the last "Answer: yes/no" in a freely written reply, or None."""
+    found = _FINAL_ANSWER.findall(text)
+    return found[-1].lower() if found else None

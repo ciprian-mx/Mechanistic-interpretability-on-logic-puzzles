@@ -16,5 +16,7 @@ __pycache__/
 *.npz
 results/tmp/
 
-# paper related work
+# Private notes
 journal/
+AGENTS.md
+Claude outputs/

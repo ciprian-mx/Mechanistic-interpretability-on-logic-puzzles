@@ -1,0 +1,212 @@
+"""Figures of Experiment 02 (depth sweep).
+
+All heatmaps show the same score: the share of matched pairs that move the right way
+(50% = coin flip, blue = right, red = wrong). A dot marks a cell that stays significant,
+in either direction, after correcting for all cells that were tested together.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from .sweep_analysis import STEPS, yes_rates
+from .viz_common import (
+    PALETTE,
+    cell_text,
+    layer_axis,
+    legend_below,
+    mark_full_attention,
+    percent_heatmap,
+    use_style,
+)
+
+ORDER_COLORS = {"main first": "#2b5c8f", "main last": "#c2217c", "shuffled": "#6b6b6b"}
+ORDER_MARKERS = {"main first": "o", "main last": "s", "shuffled": "^"}
+
+
+def _yes_axis(ax: plt.Axes, depths: Sequence[int]) -> None:
+    """Axis for "yes" rates, with a mark where the correct answer is yes or no."""
+    ax.scatter(
+        depths,
+        [100 if d % 2 == 0 else 0 for d in depths],
+        marker="_",
+        s=500,
+        color="#1b9e77",
+        linewidth=3,
+        label="correct answer",
+    )
+    ax.set_xticks(list(depths))
+    ax.set(ylim=(-4, 104), xlabel="Depth of the chain", ylabel='Model says "yes" (%)')
+
+
+def plot_answers_by_depth(table: pd.DataFrame, steps: pd.DataFrame, model_id: str) -> plt.Figure:
+    """Figure 1: does the quick answer follow the chain?
+
+    Reasoning would make the "yes" rate jump up and down with every accuser. A flat line
+    is a habit; high at 0 and low from 1 on is a one-hop check.
+    """
+    use_style()
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    for ax, by, title in (
+        (axes[0], "order", "By order of the sentences"),
+        (axes[2], "answer_format", "By wording of the last line"),
+    ):
+        rates = yes_rates(table, by)
+        _yes_axis(ax, rates.columns)
+        for number, (name, rate) in enumerate(rates.iterrows()):
+            color = ORDER_COLORS.get(name, ("#2b5c8f", "#d95f02")[number % 2])
+            label = name if by == "order" else f'"Answer: {name}"'
+            ax.plot(
+                rate.index, rate, color=color, marker=ORDER_MARKERS.get(name, "o"), linewidth=2, label=label
+            )
+        ax.set_title(title)
+        legend_below(ax, columns=2)
+
+    ax = axes[1]
+    x = np.arange(len(steps))
+    ax.axhline(50, color=PALETTE["chance"], linestyle="--")
+    ax.vlines(x, steps["low"], steps["high"], color="black", linewidth=1.2)
+    colors = np.select([steps["follows"], steps["wrong_way"]], ["#2166ac", "#b2182b"], "#bdbdbd")
+    ax.scatter(x, steps["right_way"], s=70, c=colors, edgecolor="black", zorder=3)
+    for color, name in (("#2166ac", "right way"), ("#b2182b", "wrong way"), ("#bdbdbd", "no clear movement")):
+        ax.scatter([], [], s=70, color=color, edgecolor="black", label=name)
+    ax.set_xticks(x, steps["step"])
+    ax.set(
+        ylim=(0, 104),
+        xlim=(-0.5, len(steps) - 0.5),
+        xlabel="Step (one more accuser)",
+        ylabel="Pairs that move the right way (%)",
+        title="Does one more accuser move the answer?",
+    )
+    legend_below(ax)
+    fig.suptitle(f"{model_id}: quick answers on matched chains ({table['family'].nunique()} families)")
+    return fig
+
+
+def _grid(table: pd.DataFrame, rows: str, columns: str, value: str) -> np.ndarray:
+    wide = table.pivot(index=rows, columns=columns, values=value)
+    return wide.reindex(index=table[rows].drop_duplicates()).to_numpy()
+
+
+def plot_steps_by_layer(
+    layers: pd.DataFrame, title: str = "Lens readings at the answer position"
+) -> plt.Figure:
+    """Figure 2: at which layer does each step appear? One panel per lens.
+
+    Step-by-step reasoning would show a staircase: each step turns blue further right.
+    """
+    use_style()
+    lenses = list(layers["lens"].unique())
+    fig, axes = plt.subplots(
+        len(lenses), 1, figsize=(12, 2.3 * len(lenses) + 0.8), sharex=True, squeeze=False
+    )
+    for ax, lens in zip(axes[:, 0], lenses):
+        panel = layers[layers["lens"] == lens]
+        image = percent_heatmap(
+            ax,
+            _grid(panel, "step", "layer", "right_way"),
+            STEPS,
+            _grid(panel, "step", "layer", "significant").astype(bool),
+        )
+        layer_axis(ax, panel["layer"].nunique())
+        ax.set(title=f"{lens} lens", ylabel="Step")
+    for ax in axes[:-1, 0]:
+        ax.set_xlabel("")
+    fig.colorbar(image, ax=axes, label="Pairs that move the right way (%)", shrink=0.8)
+    fig.suptitle(title)
+    return fig
+
+
+def plot_tail_maps(maps: Sequence[pd.DataFrame], tail_tokens: Sequence[str]) -> plt.Figure:
+    """Figure 3: at which token and layer is a step readable, from the question to the answer?"""
+    use_style()
+    fig, axes = plt.subplots(1, len(maps), figsize=(7.2 * len(maps), 6.5), sharey=True, squeeze=False)
+    for ax, table in zip(axes[0], maps):
+        image = percent_heatmap(
+            ax,
+            _grid(table, "layer", "token", "right_way"),
+            [],
+            _grid(table, "layer", "token", "significant").astype(bool),
+        )
+        n_layers = table["layer"].nunique()
+        ax.set_yticks(range(3, n_layers, 4), [f"L{layer}" for layer in range(3, n_layers, 4)])
+        ax.set_xticks(
+            range(len(tail_tokens)),
+            [cell_text(t, 12) for t in tail_tokens],
+            rotation=60,
+            ha="right",
+            fontsize=8,
+        )
+        ax.set_title(f"{table['lens'].iloc[0]} lens, step {table['step'].iloc[0]}")
+        ax.invert_yaxis()
+    axes[0, 0].set_ylabel("Layer (last layer on top)")
+    fig.colorbar(image, ax=axes, label="Pairs that move the right way (%)", shrink=0.8)
+    fig.suptitle("Where the step becomes readable, from the question mark to the answer")
+    return fig
+
+
+def plot_witness_maps(table: pd.DataFrame) -> plt.Figure:
+    """Figure 4: does a new accusation travel down the chain, one witness per few layers?"""
+    use_style()
+    pairs = list(table["words"].unique())
+    fig, axes = plt.subplots(1, len(pairs), figsize=(5.2 * len(pairs), 3.4), sharey=True, squeeze=False)
+    for ax, words in zip(axes[0], pairs):
+        panel = table[table["words"] == words]
+        image = percent_heatmap(
+            ax,
+            _grid(panel, "hop", "layer", "right_way"),
+            panel["hop"].drop_duplicates(),
+            _grid(panel, "hop", "layer", "significant").astype(bool),
+        )
+        layer_axis(ax, panel["layer"].nunique())
+        ax.set_title(f'Read as "{words}"')
+    axes[0, 0].set_ylabel("Hops from the new accusation")
+    fig.colorbar(image, ax=axes, label="Moves toward the\nnew status (%)")
+    fig.suptitle(f"{table['lens'].iloc[0]} lens at the end of each witness's own sentence (order: main last)")
+    return fig
+
+
+def plot_quick_vs_free(table: pd.DataFrame, free: pd.DataFrame) -> plt.Figure:
+    """Figure 5: the same prompts, answered at once and after writing freely."""
+    use_style()
+    same = table[table["id"].isin(free["id"])]
+    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    for frame, label, marker, color in (
+        (same, "quick answer", "o", "#6b6b6b"),
+        (free, "after writing freely", "s", "#2b5c8f"),
+    ):
+        accuracy = 100 * frame.groupby("depth")["correct"].mean()
+        ax.plot(accuracy.index, accuracy, marker=marker, color=color, linewidth=2, label=label)
+    ax.axhline(50, color=PALETTE["chance"], linestyle="--", label="coin flip")
+    ax.set_xticks(sorted(free["depth"].unique()))
+    ax.set(ylim=(0, 104), xlabel="Depth of the chain", ylabel="Correct (%)")
+    ax.set_title(f"Can the model solve the chain at all? ({len(free)} prompts)")
+    legend_below(ax)
+    return fig
+
+
+def plot_lens_quality(quality: pd.DataFrame, full_layers: Sequence[int] | None = None) -> plt.Figure:
+    """Check of the lenses: how far is each layer's reading from the final output?"""
+    use_style()
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
+    colors = ("#6b6b6b", "#2b5c8f", "#c2217c", "#d95f02")
+    for (lens, rows), color in zip(quality.groupby("lens", sort=False), colors):
+        axes[0].plot(rows["layer"], rows["kl"], color=color, linewidth=2, label=lens)
+        axes[1].plot(rows["layer"], 100 * rows["p_yes_or_no"], color=color, linewidth=2, label=lens)
+    axes[0].set(
+        ylabel="Distance to the final output (KL, nats)",
+        title="Lower is closer to what the model finally says",
+    )
+    axes[1].set(
+        ylabel="Chance given to any yes/no word (%)", title="When does a lens start to read yes or no?"
+    )
+    for ax in axes:
+        mark_full_attention(ax, full_layers or [])
+        layer_axis(ax, quality["layer"].nunique())
+        ax.set_ylim(bottom=0)
+        legend_below(ax)
+    return fig

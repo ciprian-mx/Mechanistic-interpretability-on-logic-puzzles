@@ -1,5 +1,7 @@
 # Experiment 01 Plan: Logit Lens & No-CoT Behavioral Baseline on PART Attack Graphs
 
+> **This is the original plan of 15 December 2026, kept as a record.** Two of its measures did not work: the sign-based `emergence_layer` and the raw `Depth × Layer` accuracy heatmaps, because every layer shifts the yes/no gap of all puzzles together. They were replaced by the AUC. Results: [`01_logit_lens_findings.md`](01_logit_lens_findings.md). The file list in section 4 is out of date; see the `README.md`.
+
 > **Paper:** Paper B — Mechanistic Interpretability of Attack-Graph Reasoning (`argmech`)
 > **Primary Model:** `Qwen/Qwen3.5-4B` (32 layers; 3:1 hybrid — 24 Gated DeltaNet linear-attention layers + 8 Gated Full-Attention layers at indices `3, 7, 11, 15, 19, 23, 27, 31`)
 > **Optional Control Model:** `Qwen/Qwen3-4B` (standard transformer, drop-in via a single config switch)

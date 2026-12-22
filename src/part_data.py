@@ -1,9 +1,9 @@
-"""PART (Parameterized Argumentative Reasoning Task) parser, solver, and sampler.
+"""Read, write, solve and sample PART witness puzzles.
 
-Parses natural-language witness-testimony puzzles from JSONL files into explicit
-directed attack graphs, computes exact grounded-semantics IN/OUT labels for every
-argument, extracts graph topology features (depth, shape, parity, ordering,
-irrelevant testimonies), and provides reproducible stratified sampling.
+A puzzle is a short text in which witnesses accuse each other. This module turns
+that text into a graph (who accuses whom), solves the graph exactly (who is
+believed), describes it (depth, shape, order, irrelevant testimony) and draws
+balanced samples. ``render_part_prompt`` goes the other way, from facts to text.
 """
 
 from __future__ import annotations
@@ -12,15 +12,17 @@ import json
 import random
 import re
 from collections import defaultdict, deque
+from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
-from typing import Iterable, Optional
 
 import networkx as nx
 import pandas as pd
 
 DEPTH_BINS: list[tuple[int, int, str]] = [
-    (0, 3, "1-3"),
+    (0, 0, "0"),
+    (1, 3, "1-3"),
     (4, 6, "4-6"),
     (7, 10, "7-10"),
     (11, 16, "11-16"),
@@ -31,19 +33,28 @@ DEPTH_BINS: list[tuple[int, int, str]] = [
 ]
 
 
+# The one wording used by all 3,000 training puzzles.
+PROMPT_TEMPLATE = (
+    "The following is a reasoning puzzle. Witnesses should always be believed\n"
+    "unless there is believable testimony that they are {attack_phrase}. Now consider the\n"
+    "following facts:\n\n"
+    "{facts}\n\n"
+    "Final question: can we believe that {claim}?\n"
+    'End your answer with: "Answer: {answer_format}".'
+)
+
+
 def assign_depth_bin(depth: int) -> str:
-    """Map an integer graph depth to a readable ordered bin label."""
-    if depth == 0:
-        return "0"
+    """Map a graph depth to its bin label, e.g. 5 -> "4-6"."""
     for lo, hi, label in DEPTH_BINS:
         if lo <= depth <= hi:
             return label
-    return "50+"
+    raise ValueError(f"Depth must be 0 or more, got {depth}")
 
 
 def depth_bin_order() -> list[str]:
-    """Return depth bin labels in ascending order for plotting."""
-    return ["0"] + [label for _, _, label in DEPTH_BINS]
+    """Return the depth bin labels from shallow to deep, for plotting."""
+    return [label for _, _, label in DEPTH_BINS]
 
 
 @dataclass
@@ -64,8 +75,8 @@ class ParsedPuzzle:
     node_height: dict[str, int]
     node_dist_to_root: dict[str, int]
     binary_label: str
-    dataset_binary: Optional[str]
-    dataset_multi_label: Optional[list[str]]
+    dataset_binary: str | None
+    dataset_multi_label: list[str] | None
     depth: int
     n_relevant: int
     n_total: int
@@ -74,8 +85,24 @@ class ParsedPuzzle:
     root_in_degree: int
     shape: str
     is_ordered: bool
-    chain_node_parity: Optional[str]
+    chain_node_parity: str | None
     depth_bin: str
+
+
+def render_part_prompt(
+    attack_phrase: str,
+    statements: Iterable[tuple[str, str]],
+    claim: str,
+    answer_format: str = "yes or no",
+) -> str:
+    """Write a puzzle in the exact wording of the dataset.
+
+    ``statements`` holds ``(speaker, what they say)`` pairs in reading order.
+    """
+    facts = "\n".join(f"Witness {speaker} says that {said}" for speaker, said in statements)
+    return PROMPT_TEMPLATE.format(
+        attack_phrase=attack_phrase, facts=facts, claim=claim, answer_format=answer_format
+    )
 
 
 def parse_part_prompt(binary_prompt: str) -> dict:
@@ -119,7 +146,7 @@ def parse_part_prompt(binary_prompt: str) -> dict:
     nodes: set[str] = set()
     attackers_of: dict[str, list[str]] = defaultdict(list)
     attacks: list[tuple[str, str]] = []
-    main_witness: Optional[str] = None
+    main_witness: str | None = None
     non_attack_stmts: list[tuple[str, str]] = []
 
     for speaker, stmt in statements:
@@ -154,41 +181,41 @@ def solve_grounded(
     nodes: Iterable[str],
     attackers_of: dict[str, list[str]],
 ) -> tuple[dict[str, bool], dict[str, int]]:
-    """Compute exact grounded-semantics IN/OUT status and leaf-to-node height.
+    """Decide who is believed (grounded semantics) and how deep each witness sits.
 
-    Rule for acyclic attack graphs:
-      - An unattacked argument (leaf) is IN (True) with height 0.
-      - An argument is IN (True) iff ALL of its attackers are OUT (False).
-      - Height is 1 + max(height of attackers).
+    Rules for attack graphs without cycles:
+      - A witness nobody accuses is IN (believed, True) and has height 0.
+      - Any other witness is IN only if ALL of their accusers are OUT.
+      - Their height is 1 + the largest height among their accusers.
+
+    The graph is solved from the unaccused witnesses upwards, one witness at a
+    time, so chains of any length work (a recursive version stops at about 1,000).
     """
+    targets_of: dict[str, list[str]] = defaultdict(list)
+    unsolved_accusers: dict[str, int] = {node: 0 for node in nodes}
+    for target, accusers in attackers_of.items():
+        unsolved_accusers.setdefault(target, 0)
+        for accuser in accusers:
+            unsolved_accusers.setdefault(accuser, 0)
+            targets_of[accuser].append(target)
+            unsolved_accusers[target] += 1
+
     status: dict[str, bool] = {}
     height: dict[str, int] = {}
-    visiting: set[str] = set()
+    ready = deque(node for node, count in unsolved_accusers.items() if count == 0)
+    while ready:
+        node = ready.popleft()
+        accusers = attackers_of.get(node, [])
+        status[node] = not any(status[a] for a in accusers)
+        height[node] = 1 + max(height[a] for a in accusers) if accusers else 0
+        for target in targets_of[node]:
+            unsolved_accusers[target] -= 1
+            if unsolved_accusers[target] == 0:
+                ready.append(target)
 
-    def dfs(node: str) -> tuple[bool, int]:
-        if node in status:
-            return status[node], height[node]
-        if node in visiting:
-            raise ValueError(f"Cycle detected involving witness {node!r}")
-        visiting.add(node)
-        attackers = attackers_of.get(node, [])
-        if not attackers:
-            status[node] = True
-            height[node] = 0
-        else:
-            att_statuses: list[bool] = []
-            att_heights: list[int] = []
-            for att in attackers:
-                st, h = dfs(att)
-                att_statuses.append(st)
-                att_heights.append(h)
-            status[node] = all(not s for s in att_statuses)
-            height[node] = 1 + max(att_heights)
-        visiting.remove(node)
-        return status[node], height[node]
-
-    for node in nodes:
-        dfs(node)
+    if len(status) < len(unsolved_accusers):
+        stuck = sorted(set(unsolved_accusers) - set(status))
+        raise ValueError(f"Cycle detected involving witnesses {stuck[:5]}")
     return status, height
 
 
@@ -228,9 +255,7 @@ def _analyze_relevant_component(
     pos = {speaker: idx for idx, (speaker, _) in enumerate(statements)}
     first_is_root = bool(statements) and statements[0][0] == root
     rel_edges = [(a, t) for a, t in attacks if a in rel_nodes and t in rel_nodes]
-    ordered_edges = sum(
-        1 for a, t in rel_edges if t in pos and a in pos and pos[t] < pos[a]
-    )
+    ordered_edges = sum(1 for a, t in rel_edges if t in pos and a in pos and pos[t] < pos[a])
     is_ordered = first_is_root and (ordered_edges == len(rel_edges))
 
     depth = node_height[root]
@@ -238,7 +263,7 @@ def _analyze_relevant_component(
     n_total = len(nodes)
     n_irrelevant = n_total - n_relevant
 
-    chain_node_parity: Optional[str] = None
+    chain_node_parity: str | None = None
     if shape == "chain":
         # A chain of depth d has n_relevant = d + 1 witnesses:
         #   even depth -> odd number of nodes -> answer "yes"
@@ -260,88 +285,79 @@ def _analyze_relevant_component(
     }
 
 
+def build_puzzle(
+    puzzle_id: str,
+    binary_prompt: str,
+    multi_label_prompt: str = "",
+    dataset_binary: str | None = None,
+    dataset_multi_label: list[str] | None = None,
+) -> ParsedPuzzle:
+    """Parse one prompt, solve its attack graph and describe the graph."""
+    parsed = parse_part_prompt(binary_prompt)
+    status, height = solve_grounded(parsed["nodes"], parsed["attackers_of"])
+    graph_facts = _analyze_relevant_component(
+        root=parsed["main_witness"],
+        nodes=parsed["nodes"],
+        attacks=parsed["attacks"],
+        attackers_of=parsed["attackers_of"],
+        statements=parsed["statements"],
+        node_height=height,
+    )
+    return ParsedPuzzle(
+        id=puzzle_id,
+        binary_prompt=binary_prompt,
+        multi_label_prompt=multi_label_prompt,
+        node_status=status,
+        node_height=height,
+        binary_label="yes" if status[parsed["main_witness"]] else "no",
+        dataset_binary=dataset_binary,
+        dataset_multi_label=dataset_multi_label,
+        **parsed,
+        **graph_facts,
+    )
+
+
+def _check_dataset_labels(puzzle: ParsedPuzzle) -> None:
+    """Stop if our solver disagrees with a label that ships with the dataset."""
+    if puzzle.dataset_binary is not None and puzzle.binary_label != puzzle.dataset_binary:
+        raise AssertionError(
+            f"Binary mismatch on {puzzle.id}: solver={puzzle.binary_label}, dataset={puzzle.dataset_binary}"
+        )
+    if puzzle.dataset_multi_label is not None:
+        # The dataset lists believed *speakers*; people who are only talked about are left out.
+        speakers = {speaker for speaker, _ in puzzle.statements}
+        believed = sorted(name for name in speakers if puzzle.node_status[name])
+        if believed != sorted(puzzle.dataset_multi_label):
+            raise AssertionError(
+                f"Multi-label mismatch on {puzzle.id}: solver={believed[:5]}, "
+                f"dataset={sorted(puzzle.dataset_multi_label)[:5]}"
+            )
+
+
 def load_part_jsonl(
     path: str | Path,
     verify_labels: bool = True,
-    limit: Optional[int] = None,
+    limit: int | None = None,
 ) -> list[ParsedPuzzle]:
-    """Load and solve all PART puzzles from a JSONL file.
+    """Load and solve the PART puzzles in a JSONL file.
 
-    When ``verify_labels=True``, asserts 100% agreement between the grounded
-    semantics solver and any ground-truth ``binary`` / ``multi_label`` fields
-    present in the file.
+    With ``verify_labels=True`` every puzzle that ships with labels must match
+    our solver exactly, or loading stops.
     """
-    path = Path(path)
     puzzles: list[ParsedPuzzle] = []
-
-    with path.open("r", encoding="utf-8") as fh:
-        for idx, line in enumerate(fh):
-            if limit is not None and idx >= limit:
-                break
+    with Path(path).open("r", encoding="utf-8") as file:
+        for line in islice(file, limit):
             row = json.loads(line)
-            parsed = parse_part_prompt(row["binary_prompt"])
-            node_status, node_height = solve_grounded(
-                parsed["nodes"], parsed["attackers_of"]
+            puzzle = build_puzzle(
+                puzzle_id=row["id"],
+                binary_prompt=row["binary_prompt"],
+                multi_label_prompt=row.get("multi_label_prompt", ""),
+                dataset_binary=row.get("binary"),
+                dataset_multi_label=row.get("multi_label"),
             )
-            topo = _analyze_relevant_component(
-                root=parsed["main_witness"],
-                nodes=parsed["nodes"],
-                attacks=parsed["attacks"],
-                attackers_of=parsed["attackers_of"],
-                statements=parsed["statements"],
-                node_height=node_height,
-            )
-            binary_label = "yes" if node_status[parsed["main_witness"]] else "no"
-            dataset_binary = row.get("binary")
-            dataset_multi_label = row.get("multi_label")
-
-            if verify_labels and dataset_binary is not None:
-                if binary_label != dataset_binary:
-                    raise AssertionError(
-                        f"Binary mismatch on {row['id']}: solver={binary_label}, "
-                        f"dataset={dataset_binary}"
-                    )
-            if verify_labels and dataset_multi_label is not None:
-                # PART multi_label evaluates testifying witnesses (speakers), excluding
-                # silent targets mentioned only in irrelevant attack chains.
-                speakers = {sp for sp, _ in parsed["statements"]}
-                solved_in = sorted(u for u in speakers if node_status[u])
-                if solved_in != sorted(dataset_multi_label):
-                    raise AssertionError(
-                        f"Multi-label mismatch on {row['id']}: "
-                        f"solver={solved_in[:5]}, dataset={sorted(dataset_multi_label)[:5]}"
-                    )
-
-            puzzles.append(
-                ParsedPuzzle(
-                    id=row["id"],
-                    binary_prompt=row["binary_prompt"],
-                    multi_label_prompt=row.get("multi_label_prompt", ""),
-                    attack_phrase=parsed["attack_phrase"],
-                    claim=parsed["claim"],
-                    main_witness=parsed["main_witness"],
-                    statements=parsed["statements"],
-                    nodes=parsed["nodes"],
-                    attacks=parsed["attacks"],
-                    attackers_of=parsed["attackers_of"],
-                    node_status=node_status,
-                    node_height=node_height,
-                    node_dist_to_root=topo["node_dist_to_root"],
-                    binary_label=binary_label,
-                    dataset_binary=dataset_binary,
-                    dataset_multi_label=dataset_multi_label,
-                    depth=topo["depth"],
-                    n_relevant=topo["n_relevant"],
-                    n_total=topo["n_total"],
-                    n_irrelevant=topo["n_irrelevant"],
-                    has_irrelevant=topo["has_irrelevant"],
-                    root_in_degree=topo["root_in_degree"],
-                    shape=topo["shape"],
-                    is_ordered=topo["is_ordered"],
-                    chain_node_parity=topo["chain_node_parity"],
-                    depth_bin=topo["depth_bin"],
-                )
-            )
+            if verify_labels:
+                _check_dataset_labels(puzzle)
+            puzzles.append(puzzle)
     return puzzles
 
 
@@ -398,7 +414,7 @@ def puzzle_to_networkx(
 def sample_stratified(
     puzzles: list[ParsedPuzzle],
     n_chains_per_depth: int = 6,
-    chain_depths: Optional[Iterable[int]] = None,
+    chain_depths: Iterable[int] | None = None,
     n_stars_per_bin_label: int = 12,
     max_star_depth: int = 32,
     seed: int = 42,
@@ -425,9 +441,7 @@ def sample_stratified(
     else:
         chain_depths_set = set(chain_depths)
 
-    def _pick_balanced_subconditions(
-        pool: list[ParsedPuzzle], k: int
-    ) -> list[ParsedPuzzle]:
+    def _pick_balanced_subconditions(pool: list[ParsedPuzzle], k: int) -> list[ParsedPuzzle]:
         if len(pool) <= k:
             out = list(pool)
             rng.shuffle(out)
@@ -463,9 +477,7 @@ def sample_stratified(
         if p.shape == "star_tree" and p.depth <= max_star_depth:
             stars_by_cell[(p.depth_bin, p.binary_label)].append(p)
     for key in sorted(stars_by_cell.keys()):
-        selected.extend(
-            _pick_balanced_subconditions(stars_by_cell[key], n_stars_per_bin_label)
-        )
+        selected.extend(_pick_balanced_subconditions(stars_by_cell[key], n_stars_per_bin_label))
 
     rng.shuffle(selected)
     return selected

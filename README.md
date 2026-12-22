@@ -1,1 +1,73 @@
-# Mechanistic-interpretability-on-logic-puzzles
+# Mechanistic interpretability on logic puzzles
+
+Can a small language model follow a chain of accusations in its head, and if so, in which layers?
+
+We give `Qwen/Qwen3.5-4B` short witness puzzles ("Adam says that Zoe is a liar, Cora says that Adam is a liar, can we believe Zoe?") and look inside the model while it answers. The puzzles have one correct answer, which a simple solver computes exactly, so we always know what the model *should* be thinking.
+
+**Main hypothesis.** The model works out who is believed layer by layer: a witness deeper in the chain is decided at a deeper layer.
+
+## Results so far
+
+From the full run of Experiment 01 (408 puzzles, quick yes/no answers, 21 December 2026). Details: [`notes/01_logit_lens_findings.md`](notes/01_logit_lens_findings.md).
+
+- **The quick answers are at chance:** 48.5% correct. The model says "yes" 17.7% of the time when "yes" is correct and 19.1% when "no" is.
+- **No layer shows the correct answer.** The best of the 32 layers reaches an AUC of 54% (50% is a coin flip), which is what chance gives.
+- **The model's own answer forms between layers 17 and 27**, with clear jumps at layers 17, 19 and 23.
+- **Sentence order moves the answer more than logic does:** 26.5% "yes" when the sentences are shuffled, 10.6% when the main witness speaks first.
+
+Experiment 02 now asks how far the model gets on short chains (0 to 6 accusers), using pairs of prompts that differ in a single name.
+
+## Experiments
+
+| | Notebook | Question | Status |
+|---|---|---|---|
+| 01 | [`notebooks/01_logit_lens.ipynb`](notebooks/01_logit_lens.ipynb) | At which layer does the answer appear? | plain lens done, tuned lens not run yet |
+| 02 | [`notebooks/02_depth_sweep.ipynb`](notebooks/02_depth_sweep.ipynb) | How many accusers can the model follow, and in which layers? | ready to run |
+| 03 | planned | Which layers *cause* the answer? (activation patching) | |
+
+## Run an experiment on Google Colab
+
+1. Push your latest changes: the notebook downloads the code from GitHub.
+2. Open the notebook in Colab and choose an L4 GPU (*Runtime → Change runtime type*).
+3. *Runtime → Run all*. The first run is a small pilot that checks that everything works.
+4. Change `RUN_MODE` to `"full"` in the settings cell, then *Runtime → Restart and run all*.
+
+Tables, figures and settings are saved in `results/<experiment>/<pilot or full>/` and copied to `MyDrive/argmech_results/`.
+
+## Run the tests
+
+The tests need no GPU and no download. They use a tiny model with the real Qwen3.5 code, and fake models with a known mechanism that the analysis has to find.
+
+```bash
+pip install -r requirements.txt torch pytest nbclient ipykernel
+pytest                  # everything, including both notebooks from top to bottom
+pytest -m "not slow"    # without the notebooks
+```
+
+## Where things are
+
+```
+data/          PART puzzles. Only train.jsonl is used; the three test sets stay untouched
+notebooks/     one notebook per experiment
+notes/         plan and findings of each experiment
+results/       tables and figures of finished runs
+src/
+  part_data.py        read, write, solve and sample puzzles
+  prompts.py          chat format, yes/no tokens, reading free replies
+  model_utils.py      load the model, collect hidden states, write free replies
+  lenses.py           plain and Jacobian lens, exact float32 readout
+  tuned_lens.py       train and reuse a tuned lens
+  logit_lens.py       Experiment 01: read every layer, score the readings
+  sweep_puzzles.py    Experiment 02: matched chains that differ in one name
+  sweep_run.py        Experiment 02: ask the model, read the lenses
+  sweep_analysis.py   Experiment 02: score each step, print the verdict
+  stats_utils.py      AUC, bootstrap intervals, permutation tests
+  run_io.py           save results in one place, with a copy on Drive
+  viz_*.py            figures
+tests/         one file per part, plus a run of both notebooks
+ARCHITECTURE.md       model, tools and technical decisions
+```
+
+## Data and licence
+
+The puzzles come from PART, the Parameterized Argumentative Reasoning Task ([argpart.github.io](https://argpart.github.io/), Hugging Face `michiel/argpart`), introduced by Steging, Renooij and Verheij ([arXiv:2505.01539](https://arxiv.org/abs/2505.01539)). The code is under the licence in [`LICENSE`](LICENSE).

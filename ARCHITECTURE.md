@@ -7,7 +7,7 @@
  
 ## 1. Main model ✅
  
-**`Qwen/Qwen3.5-4B`**: the same model used in the ArgPart (PART shared task) system. Using it again keeps Paper A and Paper B comparable.
+**`Qwen/Qwen3.5-4B`**: small enough to study on one Colab GPU, and a new kind of architecture (a hybrid) that has hardly been studied from the inside.
  
 Facts from the Hugging Face model card (retrieved Dec 2026):
  
@@ -25,10 +25,12 @@ Facts from the Hugging Face model card (retrieved Dec 2026):
 | Context | 262,144 tokens native |
 | Multimodal | Yes (vision encoder, early fusion). We use **text only**. |
 | Thinking mode | **On by default** (`<think>` block). Disable with `enable_thinking=False` in the chat template. |
-| License | Apache-2.0 (compatible with PART rules) |
-| `transformers` | The card asks for the **latest main branch** |
+| License | Apache-2.0 |
+| `transformers` | The released version 5.27.1 has the Qwen3.5 classes; no need for the main branch |
  
-❓ **Verify in the loaded config** which layer indices are full attention vs. Gated DeltaNet (from the layout above, likely every 4th layer: 3, 7, 11, …, 31 with 0-indexing). Read it from `model.config` (e.g. a `layer_types`-style field) rather than hard-coding.
+✅ **Full-attention layers:** 3, 7, 11, 15, 19, 23, 27, 31 (counting from 0); the other 24 are Gated DeltaNet. Confirmed on the loaded model. The code reads this from `config.layer_types`, never from a fixed list.
+ 
+✅ **Loading without vision:** `Qwen3_5ForCausalLM` loads the language part alone and takes 8.4 GB of GPU memory in bfloat16.
  
 ### What the hybrid architecture means for interpretability
  
@@ -37,7 +39,9 @@ Only **8 of 32 layers** are standard softmax attention. The other 24 are **Gated
 | Method | Works on Qwen3.5-4B? | Note |
 |---|---|---|
 | Residual-stream probing | ✅ all 32 layers | Main tool. Probe after each block. |
-| Logit lens | ✅ | Apply final norm + tied embedding matrix to each layer's residual. Tuned lens needs training. |
+| Logit lens | ✅ | Apply final norm + tied embedding matrix to each layer's residual. |
+| Jacobian lens (J, J++) | ✅ | Ready-made for this model: Hugging Face `neuronpedia/jacobian-lens`. No training needed. |
+| Tuned lens | ✅ | Needs training. It is trained to imitate the final output, so it shows when the answer is predictable, not what a layer thinks. |
 | Activation patching (residual, MLP/FFN, layer output) | ✅ | Architecture-agnostic. |
 | Head-level patching / attention patterns | ⚠️ only the 8 full-attention layers | DeltaNet layers: patch the layer output or its recurrent state, not "heads" in the usual sense. |
 | Path patching / circuit discovery (ACDC, edge pruning) | ⚠️ harder | Existing tools assume standard attention. Expect custom code. |
@@ -53,7 +57,7 @@ To check whether findings depend on the hybrid architecture, add a **standard-tr
  
 ---
  
-## 2. Small from-scratch model (RQ4: generalization and grokking) 🟡
+## 2. Small from-scratch model (generalization and grokking) 🟡
  
 - A small standard transformer (e.g. 2–6 layers, d_model 128–256) trained **from scratch** on **symbolic** attack graphs (tokens for arguments and attack edges, not natural language).
 - Built with **TransformerLens `HookedTransformer`** from a config: full hook access, easy analysis.
@@ -66,16 +70,15 @@ To check whether findings depend on the hybrid architecture, add a **standard-tr
  
 | Purpose | Library |
 |---|---|
-| Model loading | `transformers` (**main branch**, required by Qwen3.5), `accelerate` |
-| Interpretability on Qwen3.5 | `nnsight` |
-| Interpretability on the from-scratch model | `transformer_lens` |
+| Model loading | `transformers` 5.27.1, `accelerate` |
+| Interpretability on Qwen3.5 | `nnsight` 0.8.4 |
+| Interpretability on the from-scratch model | `transformer_lens` (add it when that part starts) |
 | Fast Gated DeltaNet kernels (optional) | `flash-linear-attention`, `causal-conv1d` ❓ verify they install on Colab and are used by the model; the pure-PyTorch path works without them, only slower |
-| Data | `datasets`, `huggingface_hub` (PART data: `michiel/argpart`) |
+| Data | PART puzzles in `data/` (from Hugging Face `michiel/argpart`) |
 | Graphs and solver | `networkx` (plus our own generator and solver in `src/`) |
-| Probes and statistics | `scikit-learn`, `scipy`, `numpy`, `pandas` |
-| Plots | `matplotlib`, `seaborn` |
-| Experiment tracking | `wandb` (or CSV in `results/`) |
-| Tensor utilities | `einops`, `tqdm` |
+| Statistics | `scipy`, `numpy`, `pandas`; `scikit-learn` for probes and as a check in the tests |
+| Plots | `matplotlib` |
+| Experiment tracking | CSV and JSON files in `results/` |
  
 `torch` is **not** listed in `requirements.txt`: Colab ships a CUDA build, and reinstalling it can break CUDA.
  
@@ -85,32 +88,19 @@ To check whether findings depend on the hybrid architecture, add a **standard-tr
  
 Experiments run in **Colab notebooks** (paid subscription; GPUs: L4 24 GB, A100 40/80 GB).
  
-**Memory estimate (approximate):** ~5B params × 2 bytes (bf16) ≈ 10 GB for weights. This fits on an L4 for inference, probing and patching. Caching activations for many prompts × 32 layers × 2560 dims adds up quickly: store only the positions you need, on CPU or Drive, in fp16.
+**Memory on the L4 (24 GB):** 8.4 GB for the language model (measured), about 2.5 GB for the float32 readout and 0.8 GB for the two Jacobian lenses. The rest is free for batches and patching. Caching activations for many prompts × 32 layers × 2560 dims adds up quickly, so store only the positions you need. Keep them in bfloat16, not fp16: in fp16 a single value above 65,504 becomes infinity.
  
-### Notebook setup cell (template)
+**Speed on the L4:** Experiment 01 read 8.3 prompts per second, one at a time (374 tokens on average).
  
-```python
-# 1. Get the code
-!git clone https://github.com/<user>/argmech.git   # or: git pull if already cloned
-%cd argmech
-!pip install -q -r requirements.txt
+### Setup cell
  
-# 2. Persist caches and results on Drive
-from google.colab import drive
-drive.mount('/content/drive')
-import os
-os.environ["HF_HOME"] = "/content/drive/MyDrive/hf_cache"   # avoid re-downloading the model each session
-RESULTS_DIR = "/content/drive/MyDrive/argmech_results"
- 
-# 3. Import shared code
-import sys; sys.path.append("src")
-```
+Every notebook starts with the same setup cell: it connects Drive, downloads the repository from GitHub (so push first) and installs `requirements.txt`. Model weights are kept on the local Colab disk (`/content/hf_cache`), because reading them from Drive was slow and sometimes gave empty files. Results go to `results/<experiment>/<run_mode>/` and are copied to `MyDrive/argmech_results/`.
  
 ### Conventions for notebooks
-- Notebooks live in `notebooks/` and are **numbered**: `01_baseline_prompting.ipynb`, `02_logit_lens.ipynb`, `03_probing.ipynb`, `04_activation_patching.ipynb`, …
+- Notebooks live in `notebooks/` and are **numbered**, one per experiment: `01_logit_lens.ipynb`, `02_depth_sweep.ipynb`, …
 - **Reusable code goes in `src/`** (generator, solver, prompt templates, hooks, probes), not copy-pasted between notebooks.
-- First cell of every notebook: setup cell above + a config dict (model id, seed, dataset, n_samples) that is logged with the results.
-- Every figure saved to `results/<notebook_number>_<name>.png` together with the commit hash.
+- All settings are in one `CONFIG` cell and are saved with the results, together with package versions, the code commit and the model commit (`run_info.json`).
+- Pilot and full runs have separate folders, so one never overwrites the other.
 - **Restart and run all** before trusting a result (no hidden state from out-of-order cells).
 - Clear large outputs before committing notebooks.
  
@@ -120,15 +110,17 @@ import sys; sys.path.append("src")
  
 | Setting | Value | Why |
 |---|---|---|
-| Precision | `bfloat16` | Native dtype; fits on L4. |
+| Precision of the model | `bfloat16` | Native dtype; fits on L4. |
+| Precision of every lens reading | `float32` | In bfloat16, logits near 20 move in steps of 0.125, about as large as the effects we study. |
 | Mode | `model.eval()`, `torch.no_grad()` for analysis | Deterministic forward passes. |
 | Decoding (evaluation) | Greedy (`do_sample=False`) | Reproducible answers. |
 | **No-CoT condition** | `enable_thinking=False` | Interpretability is done on the direct-answer forward pass. |
-| **CoT condition (RQ1)** | `enable_thinking=True` | Compare accuracy with and without thinking. |
-| Answer readout | Logit difference `logit("yes") − logit("no")` at the answer position | Standard metric for patching (more stable than probabilities). ❓ Check exact token ids for " yes"/" no" and "Yes"/"No" in the Qwen3.5 tokenizer. |
+| **CoT condition** | `enable_thinking=True` | Compare accuracy with and without thinking. |
+| Answer readout | Logit difference `logit("yes") − logit("no")` at the answer position | Standard metric for patching (more stable than probabilities). ✅ Token ids: `" yes"` = 9542, `" no"` = 874. |
+| Score of a layer | AUC, or share of matched pairs that move the right way | The sign or size of the gap is misleading: layers shift the gap of all puzzles together. |
+| Batches | Prompts of equal length only | No padding, so a prompt gives the same result alone and in a batch. |
+| Free replies | Stop at `<\|im_end\|>`, set by hand | The model has no generation config; its default stop token is another one. |
 | Seeds | Fixed and recorded; ≥ 3 seeds for reported numbers | Reproducibility. |
- 
-❓ **Loading text-only:** confirm whether the language model can be loaded without the vision tower (e.g. a causal-LM class or a `language_model` submodule) to save memory. Otherwise load the full model and only use the text path.
  
 ---
  
@@ -148,14 +140,15 @@ import sys; sys.path.append("src")
 | 2026-12-15 | Main model: `Qwen/Qwen3.5-4B` | Same as ArgPart system; ≤ 8B; Apache-2.0 |
 | 2026-12-15 | Interpretability library: `nnsight` (TransformerLens only for the from-scratch model) | Hybrid Gated DeltaNet architecture is not supported by TransformerLens |
 | 2026-12-15 | Experiments run in Colab notebooks | Paid Colab subscription; L4/A100 available |
-| | _next decision…_ | |
+| 2026-12-22 | Judge layers by AUC, not by the sign of the gap | At L24 the gap is positive for all 408 puzzles, so sign-based "emergence" and "lost answer" measures were artefacts |
+| 2026-12-22 | Read all lenses in float32 | 16 of 408 puzzles had an exact tie after rounding and were counted as "yes" |
+| 2026-12-22 | Use ready-made J and J++ lenses next to the plain lens | No training, and not fitted to the model's answers on our puzzles |
+| 2026-12-22 | Test logic only on matched prompts that differ in one name, with a placebo | Sentence order alone moves the answer more than the logic does |
+| 2026-12-22 | Pin `transformers` 5.27.1 and `nnsight` 0.8.4 | Repeatable runs; the main branch changes daily |
  
 ## 8. Open items
  
-- [ ] Confirm full-attention layer indices from `model.config`.
-- [ ] Confirm text-only loading path and memory use on L4.
-- [ ] Check whether `flash-linear-attention` / `causal-conv1d` install and speed things up on Colab.
-- [ ] Pin the `transformers` commit once everything works (`pip freeze > requirements.lock.txt`).
-- [ ] Decide with supervisor on the `Qwen/Qwen3-4B` control model.
-- [ ] Check yes/no token ids for the logit-difference metric.
- 
+- [ ] Run Experiment 02, pilot first, then full.
+- [ ] After the full run, copy the model commit from `run_info.json` into `model_revision` (and the lens commit into `lens_revision`) to pin them for the paper.
+- [ ] Check whether `flash-linear-attention` / `causal-conv1d` install on Colab. Without them the model runs correctly but slower.
+- [ ] Decide with supervisor on the `Qwen/Qwen3-4B` control model. J and J++ lenses exist for it too.
