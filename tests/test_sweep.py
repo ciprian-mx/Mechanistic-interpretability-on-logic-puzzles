@@ -1,6 +1,7 @@
 """Experiment 02: the design is exact, and the analysis finds what was planted, no more and no less."""
 
 import dataclasses
+import json
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -14,12 +15,15 @@ from src.model_utils import wrap_existing_model
 from src.part_data import build_puzzle
 from src.sweep_analysis import (
     STEPS,
+    accusation_by_layer,
     accusation_counts,
     answer_steps,
     classify,
+    control_by_position,
     first_layers,
     layer_steps,
     one_way_push,
+    position_checks,
     proven_steps,
     reach,
     remark_control,
@@ -43,8 +47,16 @@ from src.sweep_puzzles import (
     show_control,
     show_step,
 )
-from src.sweep_run import lens_quality, run_free_answers, run_sweep, tokenize_sweep_prompt, words_by_layer
+from src.sweep_run import (
+    lens_quality,
+    load_answer_readings,
+    run_free_answers,
+    run_sweep,
+    tokenize_sweep_prompt,
+    words_by_layer,
+)
 from src.viz_sweep import (
+    plot_accusation,
     plot_answers_by_depth,
     plot_lens_quality,
     plot_quick_vs_free,
@@ -111,6 +123,16 @@ def test_orders_are_what_they_say(sweep):
             assert said_by == sorted(said_by) and prompt.puzzle.is_ordered
         if prompt.order == "main last":
             assert said_by == sorted(said_by, reverse=True)
+
+
+def test_the_accuser_speaks_before_or_after_the_main_witness(sweep):
+    for prompt in sweep:
+        speakers = [speaker for speaker, _ in prompt.puzzle.statements]
+        accuser = speakers[prompt.speaker_order.index(1)]
+        comes_after = speakers.index(accuser) > speakers.index(prompt.puzzle.main_witness)
+        assert prompt.accuser == ("after" if comes_after else "before")
+    found = {order: {p.accuser for p in sweep if p.order == order} for order in ORDERS}
+    assert found == {"main first": {"after"}, "main last": {"before"}, "shuffled": {"after", "before"}}
 
 
 def test_same_seed_gives_the_same_prompts(all_puzzles):
@@ -278,13 +300,50 @@ def witness_echo(puzzle, speaker, layer):
     return -0.5 * puzzle.node_height[speaker] if layer >= 4 else 0.0
 
 
-def discounting(sweep, doubted=lambda puzzle: puzzle.depth > 0):
-    """Each story has its own lean, half toward yes and half toward no. Doubt in the main witness shrinks it."""
+def turning_echo(puzzle, speaker, layer):
+    """The next two speakers sound more believable, all later ones less."""
+    return 0.5 * (2 - abs(puzzle.node_height[speaker] - 2)) if layer >= 4 else 0.0
+
+
+def turning_push(puzzle, layer):
+    """One real hop. Every further accuser pushes toward "no" up to layer 7 and toward "yes" from 8 on."""
+    if layer < 4 or puzzle.depth == 0:
+        return 0.6 if layer >= 4 else -0.4
+    return -0.6 - 0.3 * puzzle.depth if layer < 8 else -1.8 + 0.3 * puzzle.depth
+
+
+def is_named_early(puzzle):
+    """Does somebody mention the main witness before he speaks himself?"""
+    for speaker, said in puzzle.statements:
+        if speaker == puzzle.main_witness:
+            return False
+        if said.startswith(f"{puzzle.main_witness} is "):
+            return True
+
+
+def leans(sweep):
+    """Each story has its own lean, half of them toward yes and half toward no."""
     claims = sorted({p.puzzle.claim for p in sweep})
-    lean = dict(zip(claims, np.linspace(-1, 1, len(claims))))
+    return dict(zip(claims, np.linspace(-1, 1, len(claims))))
+
+
+def discounting(sweep, doubted=lambda puzzle: puzzle.depth > 0):
+    """The lean of a story shrinks once there is doubt in the main witness."""
+    lean = leans(sweep)
 
     def thought(puzzle, layer):
         return lean[puzzle.claim] * (0.3 if layer >= 6 and doubted(puzzle) else 1.0)
+
+    return thought
+
+
+def name_then_accusation(sweep):
+    """The lean shrinks a little at layer 3, where the name is noticed, and more at layer 8 if he is accused."""
+    lean = leans(sweep)
+
+    def thought(puzzle, layer):
+        accused = puzzle.depth > 0 and layer >= 8
+        return lean[puzzle.claim] * (0.2 if accused else 0.7 if is_named(puzzle) and layer >= 3 else 1.0)
 
     return thought
 
@@ -338,7 +397,7 @@ def test_a_one_way_push_is_never_called_reasoning(sweep, tokenizer, yes_no):
     assert push["p"] < 0.05 and push["low"] > 0
     story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
     text = verdict(readings.table, steps, story, control, layers)
-    assert "does not prove a second hop" in text and "without its neighbours" in text
+    assert "does not prove a second hop" in text and "fits a one-way push, not logic" in text
     assert 'every accuser pushes the answer toward "yes"' in text
 
     # Following the logic is not a push, and a habit has none either.
@@ -391,6 +450,101 @@ def test_the_remark_control_tells_an_accusation_from_a_name(sweep, tokenizer, ye
     assert "this may be a reaction to his name" in found["name"][2]
 
 
+def test_the_layer_at_which_the_accusation_itself_counts(sweep, tokenizer, yes_no):
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, name_then_accusation(sweep))
+    rows = accusation_by_layer(readings, "J", n_boot=200)
+    assert not rows["counts"].iloc[:8].any() and rows["counts"].iloc[8:].all()
+    np.testing.assert_allclose(rows["remark"].iloc[4:], 0.3, atol=0.15)
+    np.testing.assert_allclose(rows["accusation"].iloc[4:8], 0.3, atol=0.15)
+    np.testing.assert_allclose(rows["accusation"].iloc[8:], 0.8, atol=0.15)
+    assert (rows["difference_low"] <= rows["difference"]).all()
+    assert (rows["difference"] <= rows["difference_high"]).all()
+
+    story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
+    last = rows.iloc[-1]  # at the last layer every lens reads the answer itself
+    assert last["difference"] == pytest.approx(control.loc["difference", "lost"], abs=1e-3)
+    text = verdict(readings.table, steps, story, control, layers, accusations=rows)
+    assert "in the J lens from layer 8 on" in text
+
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, discounting(sweep, is_named))
+    rows = accusation_by_layer(readings, "J", n_boot=50)
+    assert not rows["counts"].any()
+    assert "no lens shows an accusation taking away" in verdict(
+        readings.table, steps, story, control, layers, accusations=rows
+    )
+
+
+def test_the_position_of_the_new_sentence_can_matter(sweep, tokenizer, yes_no):
+    """Before the testimony everything counts, after it only an accusation: the average hides this."""
+    thought = discounting(sweep, lambda puzzle: puzzle.depth > 0 or is_named_early(puzzle))
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, thought)
+    positions = control_by_position(readings.table, n_boot=100)
+    lost = positions.pivot(index="accuser", columns="sentence", values="lost")
+    noise = 0.25  # each position holds only half of the prompts
+    np.testing.assert_allclose(lost["accusation"], 0.7, atol=noise)
+    assert lost.loc["after", "harmless remark"] == pytest.approx(0, abs=noise)
+    assert lost.loc["before", "harmless remark"] == pytest.approx(0.7, abs=noise)
+    assert positions["position_p"].iloc[0] < 0.01
+
+    after, before = (accusation_by_layer(readings, "J", where, n_boot=50) for where in ("after", "before"))
+    assert (
+        after["counts"].iloc[6:].all() and not after["counts"].iloc[:6].any() and not before["counts"].any()
+    )
+    story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
+    text = verdict(readings.table, steps, story, control, layers, positions=positions, accusations=after)
+    assert "So the position matters" in text and "in the J lens from layer 6 on" in text
+
+    checks = position_checks(readings.table, n_boot=20).set_index(["prompts", "accuser"])
+    families = readings.table["family"].nunique()
+    assert checks.loc["only shuffled", "stories"].sum() == families
+    assert (
+        checks.loc["without the fifth of the stories that lean most", "stories"].eq(families * 4 // 5).all()
+    )
+    assert list(checks.loc["only main first"].index) == ["after"]
+    assert list(checks.loc["only main last"].index) == ["before"]
+    everywhere = checks.loc["all prompts"]
+    assert everywhere.loc["after", "difference"] == pytest.approx(
+        lost.loc["after", "accusation"] - lost.loc["after", "harmless remark"]
+    )
+    assert (
+        checks.loc[("only main first", "after"), "p"] < 0.05 < checks.loc[("only main last", "before"), "p"]
+    )
+
+    # A slope through a handful of stories means nothing, so such parts are left out.
+    def first(n):
+        return readings.table[readings.table["family"] < n].reset_index(drop=True)
+
+    few, fewer = position_checks(first(6), n_boot=20), position_checks(first(4), n_boot=20)
+    assert few["stories"].min() >= 5 and {"all prompts", "only main first"} <= set(few["prompts"])
+    assert fewer.empty and list(fewer.columns) == list(few.columns)
+
+    readings, _, _ = analyse(sweep, tokenizer, yes_no, discounting(sweep))
+    assert control_by_position(readings.table, n_boot=20)["position_p"].iloc[0] > 0.05
+
+
+def test_a_lens_that_cannot_read_the_story_gives_no_shares(sweep, tokenizer, yes_no):
+    """Dividing by a lean of about zero would give huge shares that mean nothing."""
+    lean = leans(sweep)
+    late = analyse(sweep, tokenizer, yes_no, lambda puzzle, layer: lean[puzzle.claim] * (layer >= 5))[0]
+    rows = accusation_by_layer(late, "J", n_boot=20)
+    assert rows["accusation"].iloc[:5].isna().all() and rows["accusation"].iloc[5:].notna().all()
+
+
+def test_a_finished_run_can_be_opened_again(sweep, tokenizer, yes_no, tmp_path):
+    readings = analyse(sweep, tokenizer, yes_no, discounting(sweep))[0]
+    readings.lens_names = ["Plain", "J"]
+    readings.table.to_csv(tmp_path / "answers.csv", index=False)
+    np.savez_compressed(tmp_path / "readings_answer.npz", gap=readings.tail_gap[..., -1])
+    info = {"lens_info": {"J": {}}, "tail_tokens": readings.tail_tokens}
+    (tmp_path / "run_info.json").write_text(json.dumps(info), encoding="utf-8")
+    again = load_answer_readings(tmp_path)
+    for lens in ("Plain", "J"):
+        pd.testing.assert_frame_equal(
+            accusation_by_layer(again, lens, n_boot=20), accusation_by_layer(readings, lens, n_boot=20)
+        )
+    assert again.tail_tokens == readings.tail_tokens[-1:]
+
+
 def test_story_weight_finds_nothing_in_a_habit(sweep, tokenizer, yes_no):
     readings, _, _ = analyse(sweep, tokenizer, yes_no, habit)
     assert not story_weight(readings.table, n_boot=50)["follows"].any()
@@ -410,7 +564,7 @@ def test_an_accusation_is_followed_from_witness_to_witness(sweep, tokenizer, yes
     clear = table[(table["words"] == "yes/no") & table["significant"] & (table["right_way"] > 90)]
     assert clear.groupby("hop")["layer"].min().to_dict() == {hop: 3 + hop for hop in range(1, MAX_DEPTH + 1)}
     tracked = tracked_layers(table)
-    assert tracked.loc[tracked["words"] == "yes/no", "layer"].min() == 6  # where hop 3 is known
+    assert tracked.loc[tracked["words"] == "yes/no", "layer"].min() == 7  # where hop 4 is known
 
     # Without planted statuses nothing may be found.
     empty, _, _ = analyse(sweep, tokenizer, yes_no, staircase)
@@ -427,6 +581,28 @@ def test_an_echo_is_not_tracking(sweep, tokenizer, yes_no):
     story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
     text = verdict(readings.table, steps, story, control, layers, table)
     assert "no sign that the statuses are worked out" in text
+
+    # If the echo turns around once, hops 2 and 3 look right together, but hop 4 does not.
+    readings, _, _ = analyse(sweep, tokenizer, yes_no, habit, witness_thought=turning_echo)
+    table = witness_steps(readings, "J")
+    late = table[(table["words"] == "yes/no") & (table["layer"] == 8)].set_index("hop")["right_way"]
+    assert (late[[2, 3, 5]] > 80).all() and (late[[1, 4, 6]] < 20).all()
+    assert tracked_layers(table).empty
+
+
+def test_a_push_that_turns_between_layers_is_not_hidden_reasoning(sweep, tokenizer, yes_no):
+    """The trap of the full run: every step is right at SOME layer, but never together with the next one."""
+    readings, steps, layers = analyse(sweep, tokenizer, yes_no, turning_push)
+    rows = layers[layers["lens"] == "J"].set_index("step")
+    assert rows["first_layer"].notna().all()
+    assert rows["together"].notna().sum() == 2  # 0 → 1 is real, and the push toward "yes" adds 1 → 2
+    story, control = story_weight(readings.table, n_boot=50), remark_control(readings.table, n_boot=50)
+    text = verdict(readings.table, steps, story, control, layers)
+    assert "Seen inside" not in text and "fits a one-way push, not logic" in text
+
+    _, _, layers = analyse(sweep, tokenizer, yes_no, staircase)
+    rows = layers[layers["lens"] == "J"].set_index("step")
+    assert rows["together"].dropna().to_dict() == {STEPS[0]: 5, STEPS[1]: 6, STEPS[2]: 7}
 
 
 def test_cut_off_replies_are_reported_not_scored(sweep, tokenizer, yes_no):
@@ -462,6 +638,10 @@ def test_figures_are_drawn(sweep, tokenizer, yes_no, tmp_path):
             story_weight(table, n_boot=50),
             remark_control(table, n_boot=50),
             pd.concat([story_weight_by_layer(readings, lens) for lens in readings.lens_names]),
+        ),
+        plot_accusation(
+            control_by_position(table, n_boot=50),
+            pd.concat([accusation_by_layer(readings, lens, "after", 20) for lens in readings.lens_names]),
         ),
         plot_steps_by_layer(pd.concat([layer_steps(readings, lens) for lens in readings.lens_names])),
         plot_tail_maps([tail_map(readings, "J", step) for step in (0, 1)], readings.tail_tokens),

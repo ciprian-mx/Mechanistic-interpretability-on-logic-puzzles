@@ -151,6 +151,23 @@ def test_loading_a_saved_model(tiny_qwen, tokenizer, tmp_path):
     assert same and info.hf_model.dtype == torch.bfloat16
 
 
+def test_the_commit_of_a_downloaded_model_is_known(tiny_qwen, tokenizer, tmp_path, monkeypatch):
+    """Without it, nobody can load exactly the same weights again."""
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    repo = tmp_path / "models--tiny--qwen"
+    snapshot = repo / "snapshots" / commit
+    tiny_qwen.hf_model.save_pretrained(snapshot)
+    tokenizer.save_pretrained(snapshot)
+    (repo / "refs").mkdir()
+    (repo / "refs" / "main").write_text(commit)
+    monkeypatch.setattr("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path))
+    monkeypatch.setattr("huggingface_hub.constants.HF_HUB_OFFLINE", True)
+    for revision in (None, commit):
+        info = load_model_for_interp("tiny/qwen", device_map="cpu", revision=revision)
+        assert info.revision == commit and info.summary_dict()["revision"] == commit
+    assert load_model_for_interp(str(snapshot), device_map="cpu").revision is None
+
+
 def test_multimodal_model_is_read_through_its_language_part(tokenizer):
     from conftest import tiny_qwen_config
     from transformers import Qwen3_5Config, Qwen3_5ForConditionalGeneration

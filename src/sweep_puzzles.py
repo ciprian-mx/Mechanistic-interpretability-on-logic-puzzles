@@ -115,6 +115,11 @@ class SweepPrompt:
     def text(self) -> str:
         return self.puzzle.binary_prompt
 
+    @property
+    def accuser(self) -> str:
+        """Does the first accuser speak "before" or "after" the main witness?"""
+        return "after" if self.speaker_order.index(1) > self.speaker_order.index(0) else "before"
+
 
 def one_token_names(names: Iterable[str], tokenizer: Any) -> list[str]:
     """Keep names that are a single token inside a sentence.

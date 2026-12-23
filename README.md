@@ -8,22 +8,29 @@ We give `Qwen/Qwen3.5-4B` short witness puzzles ("Adam says that Zoe is a liar, 
 
 ## Results so far
 
-From the full run of Experiment 01 (408 puzzles, quick yes/no answers, 21 December 2026). Details: [`notes/01_logit_lens_findings.md`](notes/01_logit_lens_findings.md).
+**Experiment 01** (408 puzzles from the dataset, quick yes/no answers, 21 December 2026). Details: [`notes/01_logit_lens_findings.md`](notes/01_logit_lens_findings.md).
 
 - **The quick answers are at chance:** 48.5% correct. The model says "yes" 17.7% of the time when "yes" is correct and 19.1% when "no" is.
 - **No layer shows the correct answer.** The best of the 32 layers reaches an AUC of 54% (50% is a coin flip), which is what chance gives.
 - **The model's own answer forms between layers 17 and 27**, with clear jumps at layers 17, 19 and 23.
 - **Sentence order moves the answer more than logic does:** 26.5% "yes" when the sentences are shuffled, 10.6% when the main witness speaks first.
 
-Experiment 02 now asks how far the model gets on short chains (0 to 6 accusers), using pairs of prompts that differ in a single name. Its [pilot](results/02_depth_sweep/2026-12-22_pilot/README.md) gave a lead: when the main witness is accused, the model seems to trust his claim less, but it does not notice when the accuser is accused himself. The full run tests this on new stories, with a control that the pilot did not have.
+**Experiment 02** (100 stories, chains of 0 to 6 accusers, pairs of prompts that differ in a single name, 23 December 2026). Details: [`notes/02_depth_sweep_findings.md`](notes/02_depth_sweep_findings.md).
+
+- **The quick answer takes one soft step and no second one.** Once the main witness is accused, his story counts about a third less. The model does not turn this into a "no", and there is no sign that it notices when the accuser is accused in turn.
+- **It matters who speaks first.** After the main witness has spoken, an accusation makes his story count less, but a harmless remark about him ("Zoe is a chess player") hardly does. Before he has spoken, both do. We found this by looking at the data, so it still needs a test on new stories.
+- **The accusation itself starts to count between layers 19 and 23,** depending on the lens (for sentences after the testimony).
+- **When the model may write first, it solves most chains:** 81% of its finished replies are right, against 48% of its quick answers to the same chains.
+
+![How much of the story's lean is lost](results/02_depth_sweep/2026-12-23_full/fig2b_accusation.png)
 
 ## Experiments
 
 | | Notebook | Question | Status |
 |---|---|---|---|
 | 01 | [`notebooks/01_logit_lens.ipynb`](notebooks/01_logit_lens.ipynb) | At which layer does the answer appear? | plain lens done, tuned lens not run yet |
-| 02 | [`notebooks/02_depth_sweep.ipynb`](notebooks/02_depth_sweep.ipynb) | How many accusers can the model follow, and in which layers? | pilot done, full run next |
-| 03 | planned | Which layers *cause* the answer? (activation patching) | |
+| 02 | [`notebooks/02_depth_sweep.ipynb`](notebooks/02_depth_sweep.ipynb) | How many accusers can the model follow, and in which layers? | done |
+| 03 | planned | Which layers *cause* the one step that the model takes? (activation patching) | |
 
 ## Run an experiment on Google Colab
 
@@ -32,7 +39,7 @@ Experiment 02 now asks how far the model gets on short chains (0 to 6 accusers),
 3. *Runtime → Run all*. The first run is a small pilot that checks that everything works.
 4. Change `RUN_MODE` to `"full"` in the settings cell, then *Runtime → Restart session and run all*.
 
-After every push, open the notebook again from GitHub and restart the session. Otherwise Colab may still use the old notebook or the old code.
+After every push, open the notebook again from GitHub and restart the session. Otherwise Colab may still use the old notebook or the old code. A freshly opened notebook always starts with `RUN_MODE = "pilot"`, so set it to `"full"` again.
 
 Tables, figures and settings are saved in `results/<experiment>/<pilot or full>/` and copied to `MyDrive/argmech_results/`.
 

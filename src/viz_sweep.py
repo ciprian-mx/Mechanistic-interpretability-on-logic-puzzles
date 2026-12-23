@@ -157,6 +157,84 @@ def plot_story_weight(
     return fig
 
 
+def plot_accusation(
+    positions: pd.DataFrame, accusations: pd.DataFrame, full_layers: Sequence[int] | None = None
+) -> plt.Figure:
+    """Figure 2b: does the accusation itself count, and from which layer on?
+
+    All panels show how much of the story's lean is lost, after an accusation against the main
+    witness and after a harmless remark about him. Left: in the answer, for sentences that come
+    after or before the main witness's own, with 95% intervals. Right: layer by layer, for
+    sentences that come after. The band is the 95% interval of the gap between the two lines:
+    where the dashed line leaves it, the two differ. Dots mark layers where this also holds
+    after correcting for all layers.
+    """
+    use_style()
+    blue, grey = "#2166ac", "#6b6b6b"
+    readable = accusations.dropna(subset="accusation")
+    lenses = list(accusations["lens"].unique())
+    fig, axes = plt.subplots(
+        1,
+        1 + len(lenses),
+        figsize=(3.4 + 4.0 * len(lenses), 4.6),
+        sharey=True,
+        width_ratios=[0.85] + [1] * len(lenses),
+    )
+    places = {"after": 0, "before": 1}
+    for name, shift, color, marker in (
+        ("accusation", 0.12, blue, "s"),
+        ("harmless remark", -0.12, grey, "o"),
+    ):
+        rows = positions[positions["sentence"] == name]
+        x = rows["accuser"].map(places) + shift
+        axes[0].vlines(x, 100 * rows["lost_low"], 100 * rows["lost_high"], color=color, linewidth=1.6)
+        axes[0].scatter(x, 100 * rows["lost"], s=60, color=color, marker=marker, edgecolor="black", zorder=3)
+    axes[0].set_xticks([0, 1], ["after the\ntestimony", "before the\ntestimony"])
+    axes[0].set(
+        xlim=(-0.5, 1.5),
+        xlabel="Where the new sentence stands",
+        ylabel="Share of the story's lean that is lost (%)",
+        title="In the answer",
+    )
+    axes[0].axhline(0, color=PALETTE["chance"], linewidth=1)
+    for ax, lens in zip(axes[1:], lenses):
+        rows = readable[readable["lens"] == lens]
+        layers, remark = rows["layer"], 100 * rows["remark"]
+        low, high = (remark + 100 * rows[f"difference_{end}"] for end in ("low", "high"))
+        ax.fill_between(
+            layers, low, high, color=blue, alpha=0.15, linewidth=0, label="95% interval of the gap"
+        )
+        ax.plot(
+            layers,
+            remark,
+            color=grey,
+            linestyle="--",
+            linewidth=2,
+            label="a harmless remark about the main witness",
+        )
+        ax.plot(layers, 100 * rows["accusation"], color=blue, linewidth=2, label="an accusation against him")
+        clear = rows[rows["counts"]]
+        ax.scatter(
+            clear["layer"],
+            100 * clear["accusation"],
+            s=30,
+            color=blue,
+            edgecolor="black",
+            zorder=3,
+            label="the accusation takes clearly more",
+        )
+        ax.axhline(0, color=PALETTE["chance"], linewidth=1)
+        if full_layers is not None:
+            mark_full_attention(ax, full_layers, label=True)
+        n_layers = accusations["layer"].max() + 1
+        layer_axis(ax, n_layers)
+        ax.set_xlim(max(readable["layer"].min(), 1) - 1, n_layers - 0.5)
+        ax.set_title(f"{lens} lens, sentence after the testimony")
+    fig.legend(*axes[-1].get_legend_handles_labels(), loc="outside lower center", ncols=5)
+    fig.suptitle("Does the accusation itself count, and from which layer on?")
+    return fig
+
+
 def _grid(table: pd.DataFrame, rows: str, columns: str, value: str) -> np.ndarray:
     wide = table.pivot(index=rows, columns=columns, values=value)
     return wide.reindex(index=table[rows].drop_duplicates()).to_numpy()

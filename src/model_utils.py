@@ -10,9 +10,11 @@ import inspect
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import torch
+from huggingface_hub import try_to_load_from_cache
 from nnsight import NNsight
 from tqdm.auto import tqdm
 
@@ -34,16 +36,12 @@ class LoadedModelInfo:
     linear_attn_layers: list[int]
     loaded_class: str
     has_vision_tower: bool
+    revision: str | None = None  # exact commit of the weights on the Hugging Face Hub, if known
 
     @property
     def device(self) -> torch.device:
         """Device on which token ids must be placed."""
         return next(self.hf_model.parameters()).device
-
-    @property
-    def revision(self) -> str | None:
-        """Exact commit of the weights on the Hugging Face Hub, if known."""
-        return getattr(getattr(self.hf_model, "config", None), "_commit_hash", None)
 
     def summary_dict(self) -> dict[str, Any]:
         return {
@@ -196,6 +194,7 @@ def load_model_for_interp(
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     model_type = getattr(AutoConfig.from_pretrained(model_id, revision=revision), "model_type", "")
+    commit = _downloaded_commit(model_id, revision)
 
     loaders = ["AutoModelForImageTextToText"]
     if prefer_text_only:
@@ -212,11 +211,24 @@ def load_model_for_interp(
                 dtype=getattr(torch, dtype) if isinstance(dtype, str) else dtype,
                 device_map=device_map,
             )
-            return wrap_existing_model(hf_model, tokenizer, model_id=model_id)
+            info = wrap_existing_model(hf_model, tokenizer, model_id=model_id)
+            info.revision = commit
+            return info
         except Exception as exc:  # depends on the installed transformers version
             errors.append(f"{name}: {exc}")
             print(f"Could not load {model_id!r} with {name}; trying the next loader.")
     raise RuntimeError(f"Failed to load {model_id!r}. Attempts:\n" + "\n".join(errors))
+
+
+def _downloaded_commit(model_id: str, revision: str | None) -> str | None:
+    """The exact commit of a downloaded model: the download cache keeps each commit in its own folder.
+
+    The loaded model does not know it: its config is only the text part of the original one.
+    """
+    if Path(model_id).is_dir():
+        return None
+    config = try_to_load_from_cache(model_id, "config.json", revision=revision)
+    return Path(config).parent.name if isinstance(config, str) else None
 
 
 def _first(output: Any) -> Any:

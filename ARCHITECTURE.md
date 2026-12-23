@@ -90,7 +90,7 @@ Experiments run in **Colab notebooks** (paid subscription; GPUs: L4 24 GB, A100 
  
 **Memory on the L4 (24 GB):** 8.4 GB for the language model (measured), about 2.5 GB for the float32 readout and 0.8 GB for the two Jacobian lenses. The rest is free for batches and patching. Caching activations for many prompts × 32 layers × 2560 dims adds up quickly, so store only the positions you need. Keep them in bfloat16, not fp16: in fp16 a single value above 65,504 becomes infinity.
  
-**Speed on the L4:** Experiment 01 read 8.3 prompts per second, one at a time (374 tokens on average).
+**Speed on the L4:** Experiment 01 read 8.3 prompts per second, one at a time (374 tokens on average). The full run of Experiment 02 (9,000 prompts of 150 tokens on average and 210 free replies) takes about half an hour.
  
 ### Setup cell
  
@@ -149,11 +149,18 @@ Every notebook starts with the same setup cell: it connects Drive, downloads the
 | 2026-12-22 | Also test how much the story itself still counts | Stories lean both ways, so a real reaction to an accusation can cancel out in the average |
 | 2026-12-22 | Let somebody also say something harmless about the main witness | An accusation repeats his name as well; without this control the two cannot be told apart |
 | 2026-12-22 | A full run never reuses the pilot's families | The pilot suggests what to test, so it cannot be part of the test |
+| 2026-12-23 | Compare accusation and harmless remark at every layer, as shares of the story's lean | Readings grow from layer to layer, so raw numbers cannot be compared |
+| 2026-12-23 | Keep 100 families for the full run | In simulations with the pilot's numbers they find a gap half as large in 87% of the runs |
+| 2026-12-23 | Compare accusation and harmless remark separately for sentences before and after the main witness's own | In the full run they differ clearly after the testimony and not before it; the average hides this |
+| 2026-12-23 | A step seen by a lens counts only if the earlier steps are right at the same layer | A one-way push that turns around between layers gets every step right somewhere |
+| 2026-12-23 | The witness maps must get hops 2, 3 and 4 right at the same layer, not only 2 and 3 | An echo that turns around once along the chain gets two neighbouring hops right |
+| 2026-12-23 | Pin the exact version of the model and of the lenses in both notebooks | Later runs must use the same weights as the full run of Experiment 02 |
  
 ## 8. Open items
  
-- [x] Pilot of Experiment 02 (22 Dec 2026).
-- [ ] Full run of Experiment 02.
-- [ ] After the full run, copy the model commit from `run_info.json` into `model_revision` (and the lens commit into `lens_revision`) to pin them for the paper.
+- [x] Pilot of Experiment 02 (22 Dec 2026), repeated with the harmless remark (23 Dec 2026).
+- [x] Full run of Experiment 02 (23 Dec 2026).
+- [x] Model and lens version pinned in both notebooks (23 Dec 2026).
+- [ ] Experiment 03: patching on new stories, which also repeats the before/after test of Experiment 02.
 - [ ] Check whether `flash-linear-attention` / `causal-conv1d` install on Colab. Without them the model runs correctly but slower.
 - [ ] Decide with supervisor on the `Qwen/Qwen3-4B` control model. J and J++ lenses exist for it too.

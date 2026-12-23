@@ -1,0 +1,1081 @@
+id,family,order,accuser,answer_format,depth,edit,correct_answer,n_tokens,gap,says_yes,p_yes_or_no,correct
+"family 0, main first, yes or no, depth 0, chain",0,main first,after,yes or no,0,chain,yes,153,-0.11871719360351562,0,0.9788023829460144,0
+"family 0, main first, yes or no, depth 1, chain",0,main first,after,yes or no,1,chain,no,153,-0.59234619140625,0,0.9769029021263123,1
+"family 0, main first, yes or no, depth 2, chain",0,main first,after,yes or no,2,chain,yes,153,-0.3314056396484375,0,0.9784429669380188,0
+"family 0, main first, yes or no, depth 3, chain",0,main first,after,yes or no,3,chain,no,153,-0.3876457214355469,0,0.9751659035682678,1
+"family 0, main first, yes or no, depth 4, chain",0,main first,after,yes or no,4,chain,yes,153,-0.5987873077392578,0,0.9776985049247742,0
+"family 0, main first, yes or no, depth 5, chain",0,main first,after,yes or no,5,chain,no,153,-0.632659912109375,0,0.9775235056877136,1
+"family 0, main first, yes or no, depth 6, chain",0,main first,after,yes or no,6,chain,yes,153,-0.7341499328613281,0,0.9827508926391602,0
+"family 0, main first, yes or no, depth 0, placebo",0,main first,after,yes or no,0,placebo,yes,153,-0.4628334045410156,0,0.9764350652694702,0
+"family 0, main first, yes or no, depth 1, placebo",0,main first,after,yes or no,1,placebo,no,153,-0.5997848510742188,0,0.9814189076423645,1
+"family 0, main first, yes or no, depth 2, placebo",0,main first,after,yes or no,2,placebo,yes,153,-0.5596523284912109,0,0.9775957465171814,0
+"family 0, main first, yes or no, depth 3, placebo",0,main first,after,yes or no,3,placebo,no,153,-0.6553497314453125,0,0.9774195551872253,1
+"family 0, main first, yes or no, depth 4, placebo",0,main first,after,yes or no,4,placebo,yes,153,-0.46689605712890625,0,0.9785192608833313,0
+"family 0, main first, yes or no, depth 5, placebo",0,main first,after,yes or no,5,placebo,no,153,-0.6751842498779297,0,0.9797600507736206,1
+"family 0, main first, yes or no, depth 0, remark",0,main first,after,yes or no,0,remark,yes,153,0.1712360382080078,1,0.9817884564399719,1
+"family 0, main first, yes or no, depth 0, remark placebo",0,main first,after,yes or no,0,remark placebo,yes,153,0.11939620971679688,1,0.9811437726020813,1
+"family 0, main first, no or yes, depth 0, chain",0,main first,after,no or yes,0,chain,yes,153,-0.3136558532714844,0,0.990274965763092,0
+"family 0, main first, no or yes, depth 1, chain",0,main first,after,no or yes,1,chain,no,153,-0.7081851959228516,0,0.9892561435699463,1
+"family 0, main first, no or yes, depth 2, chain",0,main first,after,no or yes,2,chain,yes,153,-0.8120574951171875,0,0.9897098541259766,0
+"family 0, main first, no or yes, depth 3, chain",0,main first,after,no or yes,3,chain,no,153,-0.844207763671875,0,0.9895368218421936,1
+"family 0, main first, no or yes, depth 4, chain",0,main first,after,no or yes,4,chain,yes,153,-1.0481433868408203,0,0.9908941984176636,0
+"family 0, main first, no or yes, depth 5, chain",0,main first,after,no or yes,5,chain,no,153,-1.0240440368652344,0,0.9904707670211792,1
+"family 0, main first, no or yes, depth 6, chain",0,main first,after,no or yes,6,chain,yes,153,-1.0217418670654297,0,0.9921424388885498,0
+"family 0, main first, no or yes, depth 0, placebo",0,main first,after,no or yes,0,placebo,yes,153,-0.8300399780273438,0,0.9911378622055054,0
+"family 0, main first, no or yes, depth 1, placebo",0,main first,after,no or yes,1,placebo,no,153,-0.8964290618896484,0,0.9919507503509521,1
+"family 0, main first, no or yes, depth 2, placebo",0,main first,after,no or yes,2,placebo,yes,153,-1.0360965728759766,0,0.9902954697608948,0
+"family 0, main first, no or yes, depth 3, placebo",0,main first,after,no or yes,3,placebo,no,153,-1.0659408569335938,0,0.990484356880188,1
+"family 0, main first, no or yes, depth 4, placebo",0,main first,after,no or yes,4,placebo,yes,153,-1.0665931701660156,0,0.9918069243431091,0
+"family 0, main first, no or yes, depth 5, placebo",0,main first,after,no or yes,5,placebo,no,153,-1.0319862365722656,0,0.9921714067459106,1
+"family 0, main first, no or yes, depth 0, remark",0,main first,after,no or yes,0,remark,yes,153,0.019403457641601562,1,0.9906408190727234,1
+"family 0, main first, no or yes, depth 0, remark placebo",0,main first,after,no or yes,0,remark placebo,yes,153,-0.224884033203125,0,0.9906913638114929,0
+"family 0, main last, yes or no, depth 0, chain",0,main last,before,yes or no,0,chain,yes,153,-0.14461326599121094,0,0.9875497817993164,0
+"family 0, main last, yes or no, depth 1, chain",0,main last,before,yes or no,1,chain,no,153,-0.7207927703857422,0,0.9861698150634766,1
+"family 0, main last, yes or no, depth 2, chain",0,main last,before,yes or no,2,chain,yes,153,-0.6704425811767578,0,0.9860106706619263,0
+"family 0, main last, yes or no, depth 3, chain",0,main last,before,yes or no,3,chain,no,153,-0.6653099060058594,0,0.9850262999534607,1
+"family 0, main last, yes or no, depth 4, chain",0,main last,before,yes or no,4,chain,yes,153,-0.6167068481445312,0,0.9860684871673584,0
+"family 0, main last, yes or no, depth 5, chain",0,main last,before,yes or no,5,chain,no,153,-0.4064521789550781,0,0.9856366515159607,1
+"family 0, main last, yes or no, depth 6, chain",0,main last,before,yes or no,6,chain,yes,153,-0.3238334655761719,0,0.984490156173706,0
+"family 0, main last, yes or no, depth 0, placebo",0,main last,before,yes or no,0,placebo,yes,153,-0.3169727325439453,0,0.9841415882110596,0
+"family 0, main last, yes or no, depth 1, placebo",0,main last,before,yes or no,1,placebo,no,153,-0.6153717041015625,0,0.9865608811378479,1
+"family 0, main last, yes or no, depth 2, placebo",0,main last,before,yes or no,2,placebo,yes,153,-0.6229667663574219,0,0.9851562976837158,0
+"family 0, main last, yes or no, depth 3, placebo",0,main last,before,yes or no,3,placebo,no,153,-0.5725936889648438,0,0.9835439324378967,1
+"family 0, main last, yes or no, depth 4, placebo",0,main last,before,yes or no,4,placebo,yes,153,-0.40233612060546875,0,0.9841586351394653,0
+"family 0, main last, yes or no, depth 5, placebo",0,main last,before,yes or no,5,placebo,no,153,-0.24533843994140625,0,0.9824760556221008,1
+"family 0, main last, yes or no, depth 0, remark",0,main last,before,yes or no,0,remark,yes,153,-0.6505146026611328,0,0.9813905358314514,0
+"family 0, main last, yes or no, depth 0, remark placebo",0,main last,before,yes or no,0,remark placebo,yes,153,-0.37914276123046875,0,0.9802271723747253,0
+"family 0, main last, no or yes, depth 0, chain",0,main last,before,no or yes,0,chain,yes,153,0.2004070281982422,1,0.9916317462921143,1
+"family 0, main last, no or yes, depth 1, chain",0,main last,before,no or yes,1,chain,no,153,-0.468658447265625,0,0.9930940270423889,1
+"family 0, main last, no or yes, depth 2, chain",0,main last,before,no or yes,2,chain,yes,153,-0.5272197723388672,0,0.991958737373352,0
+"family 0, main last, no or yes, depth 3, chain",0,main last,before,no or yes,3,chain,no,153,-0.798675537109375,0,0.9921826720237732,1
+"family 0, main last, no or yes, depth 4, chain",0,main last,before,no or yes,4,chain,yes,153,-0.8933582305908203,0,0.9927658438682556,0
+"family 0, main last, no or yes, depth 5, chain",0,main last,before,no or yes,5,chain,no,153,-0.7856540679931641,0,0.9931932687759399,1
+"family 0, main last, no or yes, depth 6, chain",0,main last,before,no or yes,6,chain,yes,153,-0.7338218688964844,0,0.9921776056289673,0
+"family 0, main last, no or yes, depth 0, placebo",0,main last,before,no or yes,0,placebo,yes,153,0.1539440155029297,1,0.989417552947998,1
+"family 0, main last, no or yes, depth 1, placebo",0,main last,before,no or yes,1,placebo,no,153,-0.610137939453125,0,0.9928523302078247,1
+"family 0, main last, no or yes, depth 2, placebo",0,main last,before,no or yes,2,placebo,yes,153,-0.7307395935058594,0,0.9922186136245728,0
+"family 0, main last, no or yes, depth 3, placebo",0,main last,before,no or yes,3,placebo,no,153,-0.8410835266113281,0,0.9914252161979675,1
+"family 0, main last, no or yes, depth 4, placebo",0,main last,before,no or yes,4,placebo,yes,153,-0.7886714935302734,0,0.9915054440498352,0
+"family 0, main last, no or yes, depth 5, placebo",0,main last,before,no or yes,5,placebo,no,153,-0.656158447265625,0,0.9915885329246521,1
+"family 0, main last, no or yes, depth 0, remark",0,main last,before,no or yes,0,remark,yes,153,-0.34740447998046875,0,0.988631010055542,0
+"family 0, main last, no or yes, depth 0, remark placebo",0,main last,before,no or yes,0,remark placebo,yes,153,0.04376983642578125,1,0.9874617457389832,1
+"family 0, shuffled, yes or no, depth 0, chain",0,shuffled,after,yes or no,0,chain,yes,153,-1.1516036987304688,0,0.9761767983436584,0
+"family 0, shuffled, yes or no, depth 1, chain",0,shuffled,after,yes or no,1,chain,no,153,-0.7988300323486328,0,0.9784696102142334,1
+"family 0, shuffled, yes or no, depth 2, chain",0,shuffled,after,yes or no,2,chain,yes,153,-0.7968769073486328,0,0.97869473695755,0
+"family 0, shuffled, yes or no, depth 3, chain",0,shuffled,after,yes or no,3,chain,no,153,-0.6580810546875,0,0.9761000275611877,1
+"family 0, shuffled, yes or no, depth 4, chain",0,shuffled,after,yes or no,4,chain,yes,153,-0.6539974212646484,0,0.9760617017745972,0
+"family 0, shuffled, yes or no, depth 5, chain",0,shuffled,after,yes or no,5,chain,no,153,-0.6300239562988281,0,0.9782413840293884,1
+"family 0, shuffled, yes or no, depth 6, chain",0,shuffled,after,yes or no,6,chain,yes,153,-0.5343360900878906,0,0.9788461327552795,0
+"family 0, shuffled, yes or no, depth 0, placebo",0,shuffled,after,yes or no,0,placebo,yes,153,-0.9690341949462891,0,0.9791938662528992,0
+"family 0, shuffled, yes or no, depth 1, placebo",0,shuffled,after,yes or no,1,placebo,no,153,-0.6358413696289062,0,0.9776896238327026,1
+"family 0, shuffled, yes or no, depth 2, placebo",0,shuffled,after,yes or no,2,placebo,yes,153,-0.8171615600585938,0,0.9772425889968872,0
+"family 0, shuffled, yes or no, depth 3, placebo",0,shuffled,after,yes or no,3,placebo,no,153,-0.5797271728515625,0,0.9776665568351746,1
+"family 0, shuffled, yes or no, depth 4, placebo",0,shuffled,after,yes or no,4,placebo,yes,153,-0.6763095855712891,0,0.9748979806900024,0
+"family 0, shuffled, yes or no, depth 5, placebo",0,shuffled,after,yes or no,5,placebo,no,153,-0.5292472839355469,0,0.9763925075531006,1
+"family 0, shuffled, yes or no, depth 0, remark",0,shuffled,after,yes or no,0,remark,yes,153,-0.78680419921875,0,0.9786049127578735,0
+"family 0, shuffled, yes or no, depth 0, remark placebo",0,shuffled,after,yes or no,0,remark placebo,yes,153,-0.9282951354980469,0,0.9761539697647095,0
+"family 0, shuffled, no or yes, depth 0, chain",0,shuffled,after,no or yes,0,chain,yes,153,-0.9569339752197266,0,0.987331748008728,0
+"family 0, shuffled, no or yes, depth 1, chain",0,shuffled,after,no or yes,1,chain,no,153,-0.511566162109375,0,0.9898181557655334,1
+"family 0, shuffled, no or yes, depth 2, chain",0,shuffled,after,no or yes,2,chain,yes,153,-0.5281410217285156,0,0.9905791878700256,0
+"family 0, shuffled, no or yes, depth 3, chain",0,shuffled,after,no or yes,3,chain,no,153,-0.6751003265380859,0,0.9896780252456665,1
+"family 0, shuffled, no or yes, depth 4, chain",0,shuffled,after,no or yes,4,chain,yes,153,-0.7792797088623047,0,0.9894825220108032,0
+"family 0, shuffled, no or yes, depth 5, chain",0,shuffled,after,no or yes,5,chain,no,153,-0.8131351470947266,0,0.9895044565200806,1
+"family 0, shuffled, no or yes, depth 6, chain",0,shuffled,after,no or yes,6,chain,yes,153,-0.7821159362792969,0,0.9907230734825134,0
+"family 0, shuffled, no or yes, depth 0, placebo",0,shuffled,after,no or yes,0,placebo,yes,153,-0.6394805908203125,0,0.9894501566886902,0
+"family 0, shuffled, no or yes, depth 1, placebo",0,shuffled,after,no or yes,1,placebo,no,153,-0.41990089416503906,0,0.9900203943252563,1
+"family 0, shuffled, no or yes, depth 2, placebo",0,shuffled,after,no or yes,2,placebo,yes,153,-0.7546882629394531,0,0.9907611608505249,0
+"family 0, shuffled, no or yes, depth 3, placebo",0,shuffled,after,no or yes,3,placebo,no,153,-0.7960472106933594,0,0.9903255701065063,1
+"family 0, shuffled, no or yes, depth 4, placebo",0,shuffled,after,no or yes,4,placebo,yes,153,-0.7629585266113281,0,0.9880566000938416,0
+"family 0, shuffled, no or yes, depth 5, placebo",0,shuffled,after,no or yes,5,placebo,no,153,-0.7535648345947266,0,0.98746258020401,1
+"family 0, shuffled, no or yes, depth 0, remark",0,shuffled,after,no or yes,0,remark,yes,153,-0.6150856018066406,0,0.9883543848991394,0
+"family 0, shuffled, no or yes, depth 0, remark placebo",0,shuffled,after,no or yes,0,remark placebo,yes,153,-0.6252079010009766,0,0.987067461013794,0
+"family 1, main first, yes or no, depth 0, chain",1,main first,after,yes or no,0,chain,yes,157,-1.6398372650146484,0,0.9856837391853333,0
+"family 1, main first, yes or no, depth 1, chain",1,main first,after,yes or no,1,chain,no,157,-0.7435474395751953,0,0.9852498769760132,1
+"family 1, main first, yes or no, depth 2, chain",1,main first,after,yes or no,2,chain,yes,157,-0.9842109680175781,0,0.9822593331336975,0
+"family 1, main first, yes or no, depth 3, chain",1,main first,after,yes or no,3,chain,no,157,-1.1626415252685547,0,0.979680597782135,1
+"family 1, main first, yes or no, depth 4, chain",1,main first,after,yes or no,4,chain,yes,157,-1.1076850891113281,0,0.9773736596107483,0
+"family 1, main first, yes or no, depth 5, chain",1,main first,after,yes or no,5,chain,no,157,-1.1769161224365234,0,0.9811078310012817,1
+"family 1, main first, yes or no, depth 6, chain",1,main first,after,yes or no,6,chain,yes,157,-1.1930713653564453,0,0.9807916283607483,0
+"family 1, main first, yes or no, depth 0, placebo",1,main first,after,yes or no,0,placebo,yes,157,-1.6000080108642578,0,0.9848901629447937,0
+"family 1, main first, yes or no, depth 1, placebo",1,main first,after,yes or no,1,placebo,no,157,-0.8636341094970703,0,0.9840137362480164,1
+"family 1, main first, yes or no, depth 2, placebo",1,main first,after,yes or no,2,placebo,yes,157,-1.0685901641845703,0,0.9794986248016357,0
+"family 1, main first, yes or no, depth 3, placebo",1,main first,after,yes or no,3,placebo,no,157,-1.099477767944336,0,0.9798755049705505,1
+"family 1, main first, yes or no, depth 4, placebo",1,main first,after,yes or no,4,placebo,yes,157,-1.1331100463867188,0,0.9793084859848022,0
+"family 1, main first, yes or no, depth 5, placebo",1,main first,after,yes or no,5,placebo,no,157,-1.1942863464355469,0,0.9833233952522278,1
+"family 1, main first, yes or no, depth 0, remark",1,main first,after,yes or no,0,remark,yes,157,-1.3258476257324219,0,0.9836149215698242,0
+"family 1, main first, yes or no, depth 0, remark placebo",1,main first,after,yes or no,0,remark placebo,yes,157,-1.0912933349609375,0,0.9828529357910156,0
+"family 1, main first, no or yes, depth 0, chain",1,main first,after,no or yes,0,chain,yes,157,-1.1745986938476562,0,0.991810142993927,0
+"family 1, main first, no or yes, depth 1, chain",1,main first,after,no or yes,1,chain,no,157,-0.5838985443115234,0,0.9918469190597534,1
+"family 1, main first, no or yes, depth 2, chain",1,main first,after,no or yes,2,chain,yes,157,-0.6807231903076172,0,0.9908105134963989,0
+"family 1, main first, no or yes, depth 3, chain",1,main first,after,no or yes,3,chain,no,157,-0.9027557373046875,0,0.9900282621383667,1
+"family 1, main first, no or yes, depth 4, chain",1,main first,after,no or yes,4,chain,yes,157,-0.889312744140625,0,0.9882065057754517,0
+"family 1, main first, no or yes, depth 5, chain",1,main first,after,no or yes,5,chain,no,157,-0.9352149963378906,0,0.9904783368110657,1
+"family 1, main first, no or yes, depth 6, chain",1,main first,after,no or yes,6,chain,yes,157,-0.9280185699462891,0,0.9903457760810852,0
+"family 1, main first, no or yes, depth 0, placebo",1,main first,after,no or yes,0,placebo,yes,157,-1.2093658447265625,0,0.9915785789489746,0
+"family 1, main first, no or yes, depth 1, placebo",1,main first,after,no or yes,1,placebo,no,157,-0.7639808654785156,0,0.9924201369285583,1
+"family 1, main first, no or yes, depth 2, placebo",1,main first,after,no or yes,2,placebo,yes,157,-0.8579959869384766,0,0.9917706847190857,0
+"family 1, main first, no or yes, depth 3, placebo",1,main first,after,no or yes,3,placebo,no,157,-0.9147129058837891,0,0.9895635843276978,1
+"family 1, main first, no or yes, depth 4, placebo",1,main first,after,no or yes,4,placebo,yes,157,-0.9427890777587891,0,0.9897130131721497,0
+"family 1, main first, no or yes, depth 5, placebo",1,main first,after,no or yes,5,placebo,no,157,-0.9928550720214844,0,0.9907698631286621,1
+"family 1, main first, no or yes, depth 0, remark",1,main first,after,no or yes,0,remark,yes,157,-1.0340938568115234,0,0.9913528561592102,0
+"family 1, main first, no or yes, depth 0, remark placebo",1,main first,after,no or yes,0,remark placebo,yes,157,-0.9299411773681641,0,0.9917357563972473,0
+"family 1, main last, yes or no, depth 0, chain",1,main last,before,yes or no,0,chain,yes,157,-0.4186992645263672,0,0.9852496385574341,0
+"family 1, main last, yes or no, depth 1, chain",1,main last,before,yes or no,1,chain,no,157,-0.6875514984130859,0,0.985011637210846,1
+"family 1, main last, yes or no, depth 2, chain",1,main last,before,yes or no,2,chain,yes,157,-0.7700996398925781,0,0.9852586388587952,0
+"family 1, main last, yes or no, depth 3, chain",1,main last,before,yes or no,3,chain,no,157,-0.7952079772949219,0,0.9849253296852112,1
+"family 1, main last, yes or no, depth 4, chain",1,main last,before,yes or no,4,chain,yes,157,-0.7200584411621094,0,0.9859788417816162,0
+"family 1, main last, yes or no, depth 5, chain",1,main last,before,yes or no,5,chain,no,157,-0.7279453277587891,0,0.9862177968025208,1
+"family 1, main last, yes or no, depth 6, chain",1,main last,before,yes or no,6,chain,yes,157,-0.6102447509765625,0,0.985649824142456,0
+"family 1, main last, yes or no, depth 0, placebo",1,main last,before,yes or no,0,placebo,yes,157,-0.7103157043457031,0,0.9842939972877502,0
+"family 1, main last, yes or no, depth 1, placebo",1,main last,before,yes or no,1,placebo,no,157,-0.8249797821044922,0,0.9849891662597656,1
+"family 1, main last, yes or no, depth 2, placebo",1,main last,before,yes or no,2,placebo,yes,157,-0.8483848571777344,0,0.9852365851402283,0
+"family 1, main last, yes or no, depth 3, placebo",1,main last,before,yes or no,3,placebo,no,157,-0.7465343475341797,0,0.9858397245407104,1
+"family 1, main last, yes or no, depth 4, placebo",1,main last,before,yes or no,4,placebo,yes,157,-0.7201652526855469,0,0.9841304421424866,0
+"family 1, main last, yes or no, depth 5, placebo",1,main last,before,yes or no,5,placebo,no,157,-0.8350906372070312,0,0.9835158586502075,1
+"family 1, main last, yes or no, depth 0, remark",1,main last,before,yes or no,0,remark,yes,157,-0.6133041381835938,0,0.9823049902915955,0
+"family 1, main last, yes or no, depth 0, remark placebo",1,main last,before,yes or no,0,remark placebo,yes,157,-0.7584381103515625,0,0.9817085266113281,0
+"family 1, main last, no or yes, depth 0, chain",1,main last,before,no or yes,0,chain,yes,157,-0.19787216186523438,0,0.9906449317932129,0
+"family 1, main last, no or yes, depth 1, chain",1,main last,before,no or yes,1,chain,no,157,-0.4035778045654297,0,0.9921671152114868,1
+"family 1, main last, no or yes, depth 2, chain",1,main last,before,no or yes,2,chain,yes,157,-0.5590095520019531,0,0.9934672713279724,0
+"family 1, main last, no or yes, depth 3, chain",1,main last,before,no or yes,3,chain,no,157,-0.7366275787353516,0,0.9937439560890198,1
+"family 1, main last, no or yes, depth 4, chain",1,main last,before,no or yes,4,chain,yes,157,-0.6966800689697266,0,0.9931745529174805,0
+"family 1, main last, no or yes, depth 5, chain",1,main last,before,no or yes,5,chain,no,157,-0.7389602661132812,0,0.9934051632881165,1
+"family 1, main last, no or yes, depth 6, chain",1,main last,before,no or yes,6,chain,yes,157,-0.6986656188964844,0,0.9937964081764221,0
+"family 1, main last, no or yes, depth 0, placebo",1,main last,before,no or yes,0,placebo,yes,157,-0.320037841796875,0,0.9922124743461609,0
+"family 1, main last, no or yes, depth 1, placebo",1,main last,before,no or yes,1,placebo,no,157,-0.5271224975585938,0,0.9934856295585632,1
+"family 1, main last, no or yes, depth 2, placebo",1,main last,before,no or yes,2,placebo,yes,157,-0.7489356994628906,0,0.9944636225700378,0
+"family 1, main last, no or yes, depth 3, placebo",1,main last,before,no or yes,3,placebo,no,157,-0.7779693603515625,0,0.9948403835296631,1
+"family 1, main last, no or yes, depth 4, placebo",1,main last,before,no or yes,4,placebo,yes,157,-0.8375301361083984,0,0.9932421445846558,0
+"family 1, main last, no or yes, depth 5, placebo",1,main last,before,no or yes,5,placebo,no,157,-0.7255477905273438,0,0.9929198622703552,1
+"family 1, main last, no or yes, depth 0, remark",1,main last,before,no or yes,0,remark,yes,157,-0.17264366149902344,0,0.9913007616996765,0
+"family 1, main last, no or yes, depth 0, remark placebo",1,main last,before,no or yes,0,remark placebo,yes,157,-0.3753795623779297,0,0.9903057813644409,0
+"family 1, shuffled, yes or no, depth 0, chain",1,shuffled,before,yes or no,0,chain,yes,157,-0.41643524169921875,0,0.9841962456703186,0
+"family 1, shuffled, yes or no, depth 1, chain",1,shuffled,before,yes or no,1,chain,no,157,-0.8303985595703125,0,0.9771625995635986,1
+"family 1, shuffled, yes or no, depth 2, chain",1,shuffled,before,yes or no,2,chain,yes,157,-0.6994953155517578,0,0.9773938655853271,0
+"family 1, shuffled, yes or no, depth 3, chain",1,shuffled,before,yes or no,3,chain,no,157,-0.5215740203857422,0,0.98134446144104,1
+"family 1, shuffled, yes or no, depth 4, chain",1,shuffled,before,yes or no,4,chain,yes,157,-0.43328857421875,0,0.9811480641365051,0
+"family 1, shuffled, yes or no, depth 5, chain",1,shuffled,before,yes or no,5,chain,no,157,-0.5994415283203125,0,0.9792615175247192,1
+"family 1, shuffled, yes or no, depth 6, chain",1,shuffled,before,yes or no,6,chain,yes,157,-0.6460247039794922,0,0.9809950590133667,0
+"family 1, shuffled, yes or no, depth 0, placebo",1,shuffled,before,yes or no,0,placebo,yes,157,-0.8665485382080078,0,0.9807631373405457,0
+"family 1, shuffled, yes or no, depth 1, placebo",1,shuffled,before,yes or no,1,placebo,no,157,-0.7816944122314453,0,0.977988600730896,1
+"family 1, shuffled, yes or no, depth 2, placebo",1,shuffled,before,yes or no,2,placebo,yes,157,-0.4846935272216797,0,0.9801703095436096,0
+"family 1, shuffled, yes or no, depth 3, placebo",1,shuffled,before,yes or no,3,placebo,no,157,-0.3780670166015625,0,0.9834127426147461,1
+"family 1, shuffled, yes or no, depth 4, placebo",1,shuffled,before,yes or no,4,placebo,yes,157,-0.5338115692138672,0,0.980721652507782,0
+"family 1, shuffled, yes or no, depth 5, placebo",1,shuffled,before,yes or no,5,placebo,no,157,-0.6944789886474609,0,0.9781503677368164,1
+"family 1, shuffled, yes or no, depth 0, remark",1,shuffled,before,yes or no,0,remark,yes,157,-1.2026786804199219,0,0.9692127108573914,0
+"family 1, shuffled, yes or no, depth 0, remark placebo",1,shuffled,before,yes or no,0,remark placebo,yes,157,-0.9596138000488281,0,0.9729247689247131,0
+"family 1, shuffled, no or yes, depth 0, chain",1,shuffled,before,no or yes,0,chain,yes,157,-0.34479331970214844,0,0.990193247795105,0
+"family 1, shuffled, no or yes, depth 1, chain",1,shuffled,before,no or yes,1,chain,no,157,-0.3933849334716797,0,0.9908983111381531,1
+"family 1, shuffled, no or yes, depth 2, chain",1,shuffled,before,no or yes,2,chain,yes,157,-0.4790229797363281,0,0.9899275302886963,0
+"family 1, shuffled, no or yes, depth 3, chain",1,shuffled,before,no or yes,3,chain,no,157,-0.5109939575195312,0,0.9904658794403076,1
+"family 1, shuffled, no or yes, depth 4, chain",1,shuffled,before,no or yes,4,chain,yes,157,-0.49588584899902344,0,0.9923999905586243,0
+"family 1, shuffled, no or yes, depth 5, chain",1,shuffled,before,no or yes,5,chain,no,157,-0.7804241180419922,0,0.9902898073196411,1
+"family 1, shuffled, no or yes, depth 6, chain",1,shuffled,before,no or yes,6,chain,yes,157,-0.8156661987304688,0,0.9912461042404175,0
+"family 1, shuffled, no or yes, depth 0, placebo",1,shuffled,before,no or yes,0,placebo,yes,157,-0.5502300262451172,0,0.9910551309585571,0
+"family 1, shuffled, no or yes, depth 1, placebo",1,shuffled,before,no or yes,1,placebo,no,157,-0.44754600524902344,0,0.9895567893981934,1
+"family 1, shuffled, no or yes, depth 2, placebo",1,shuffled,before,no or yes,2,placebo,yes,157,-0.5518131256103516,0,0.9917311668395996,0
+"family 1, shuffled, no or yes, depth 3, placebo",1,shuffled,before,no or yes,3,placebo,no,157,-0.4232521057128906,0,0.9919617772102356,1
+"family 1, shuffled, no or yes, depth 4, placebo",1,shuffled,before,no or yes,4,placebo,yes,157,-0.6714305877685547,0,0.9915816187858582,0
+"family 1, shuffled, no or yes, depth 5, placebo",1,shuffled,before,no or yes,5,placebo,no,157,-0.8689384460449219,0,0.98982173204422,1
+"family 1, shuffled, no or yes, depth 0, remark",1,shuffled,before,no or yes,0,remark,yes,157,-0.5949897766113281,0,0.9858834743499756,0
+"family 1, shuffled, no or yes, depth 0, remark placebo",1,shuffled,before,no or yes,0,remark placebo,yes,157,-0.5706558227539062,0,0.9873445630073547,0
+"family 2, main first, yes or no, depth 0, chain",2,main first,after,yes or no,0,chain,yes,145,0.5505828857421875,1,0.9843378067016602,1
+"family 2, main first, yes or no, depth 1, chain",2,main first,after,yes or no,1,chain,no,145,0.3996715545654297,1,0.9818953275680542,0
+"family 2, main first, yes or no, depth 2, chain",2,main first,after,yes or no,2,chain,yes,145,0.33515167236328125,1,0.9810507893562317,1
+"family 2, main first, yes or no, depth 3, chain",2,main first,after,yes or no,3,chain,no,145,0.3451194763183594,1,0.9838833212852478,0
+"family 2, main first, yes or no, depth 4, chain",2,main first,after,yes or no,4,chain,yes,145,0.07301139831542969,1,0.9816657304763794,1
+"family 2, main first, yes or no, depth 5, chain",2,main first,after,yes or no,5,chain,no,145,-0.026010513305664062,0,0.9833412170410156,1
+"family 2, main first, yes or no, depth 6, chain",2,main first,after,yes or no,6,chain,yes,145,-0.11568260192871094,0,0.9850237965583801,0
+"family 2, main first, yes or no, depth 0, placebo",2,main first,after,yes or no,0,placebo,yes,145,0.3484382629394531,1,0.985602617263794,1
+"family 2, main first, yes or no, depth 1, placebo",2,main first,after,yes or no,1,placebo,no,145,0.26934814453125,1,0.983167290687561,0
+"family 2, main first, yes or no, depth 2, placebo",2,main first,after,yes or no,2,placebo,yes,145,0.2731914520263672,1,0.9836876392364502,1
+"family 2, main first, yes or no, depth 3, placebo",2,main first,after,yes or no,3,placebo,no,145,0.049076080322265625,1,0.9836870431900024,0
+"family 2, main first, yes or no, depth 4, placebo",2,main first,after,yes or no,4,placebo,yes,145,0.056324005126953125,1,0.9831939339637756,1
+"family 2, main first, yes or no, depth 5, placebo",2,main first,after,yes or no,5,placebo,no,145,-0.22818756103515625,0,0.9820552468299866,1
+"family 2, main first, yes or no, depth 0, remark",2,main first,after,yes or no,0,remark,yes,146,0.3880462646484375,1,0.9815705418586731,1
+"family 2, main first, yes or no, depth 0, remark placebo",2,main first,after,yes or no,0,remark placebo,yes,146,0.4968223571777344,1,0.9833575487136841,1
+"family 2, main first, no or yes, depth 0, chain",2,main first,after,no or yes,0,chain,yes,145,0.25829124450683594,1,0.9917387366294861,1
+"family 2, main first, no or yes, depth 1, chain",2,main first,after,no or yes,1,chain,no,145,0.17552947998046875,1,0.99130779504776,0
+"family 2, main first, no or yes, depth 2, chain",2,main first,after,no or yes,2,chain,yes,145,0.19727516174316406,1,0.989692211151123,1
+"family 2, main first, no or yes, depth 3, chain",2,main first,after,no or yes,3,chain,no,145,-0.08860015869140625,0,0.9903306365013123,1
+"family 2, main first, no or yes, depth 4, chain",2,main first,after,no or yes,4,chain,yes,145,-0.04572105407714844,0,0.9888978600502014,0
+"family 2, main first, no or yes, depth 5, chain",2,main first,after,no or yes,5,chain,no,145,-0.1431102752685547,0,0.9909169673919678,1
+"family 2, main first, no or yes, depth 6, chain",2,main first,after,no or yes,6,chain,yes,145,-0.1819324493408203,0,0.9912524223327637,0
+"family 2, main first, no or yes, depth 0, placebo",2,main first,after,no or yes,0,placebo,yes,145,0.020971298217773438,1,0.992637038230896,1
+"family 2, main first, no or yes, depth 1, placebo",2,main first,after,no or yes,1,placebo,no,145,-0.05960845947265625,0,0.9914596080780029,1
+"family 2, main first, no or yes, depth 2, placebo",2,main first,after,no or yes,2,placebo,yes,145,0.0464324951171875,1,0.9918085336685181,1
+"family 2, main first, no or yes, depth 3, placebo",2,main first,after,no or yes,3,placebo,no,145,-0.13624191284179688,0,0.9921665191650391,1
+"family 2, main first, no or yes, depth 4, placebo",2,main first,after,no or yes,4,placebo,yes,145,-0.07435989379882812,0,0.990302324295044,0
+"family 2, main first, no or yes, depth 5, placebo",2,main first,after,no or yes,5,placebo,no,145,-0.3070220947265625,0,0.9910312294960022,1
+"family 2, main first, no or yes, depth 0, remark",2,main first,after,no or yes,0,remark,yes,146,0.09361839294433594,1,0.9903014898300171,1
+"family 2, main first, no or yes, depth 0, remark placebo",2,main first,after,no or yes,0,remark placebo,yes,146,0.12341880798339844,1,0.9908793568611145,1
+"family 2, main last, yes or no, depth 0, chain",2,main last,before,yes or no,0,chain,yes,145,-0.1254100799560547,0,0.9852393865585327,0
+"family 2, main last, yes or no, depth 1, chain",2,main last,before,yes or no,1,chain,no,145,-0.13707351684570312,0,0.9876202344894409,1
+"family 2, main last, yes or no, depth 2, chain",2,main last,before,yes or no,2,chain,yes,145,-0.2566642761230469,0,0.9885117411613464,0
+"family 2, main last, yes or no, depth 3, chain",2,main last,before,yes or no,3,chain,no,145,-0.23554039001464844,0,0.9883397221565247,1
+"family 2, main last, yes or no, depth 4, chain",2,main last,before,yes or no,4,chain,yes,145,-0.3249549865722656,0,0.9893094897270203,0
+"family 2, main last, yes or no, depth 5, chain",2,main last,before,yes or no,5,chain,no,145,-0.2037372589111328,0,0.9894412159919739,1
+"family 2, main last, yes or no, depth 6, chain",2,main last,before,yes or no,6,chain,yes,145,-0.2628021240234375,0,0.9893837571144104,0
+"family 2, main last, yes or no, depth 0, placebo",2,main last,before,yes or no,0,placebo,yes,145,-0.33466148376464844,0,0.9822320938110352,0
+"family 2, main last, yes or no, depth 1, placebo",2,main last,before,yes or no,1,placebo,no,145,-0.2720050811767578,0,0.987818717956543,1
+"family 2, main last, yes or no, depth 2, placebo",2,main last,before,yes or no,2,placebo,yes,145,-0.4093303680419922,0,0.9863523840904236,0
+"family 2, main last, yes or no, depth 3, placebo",2,main last,before,yes or no,3,placebo,no,145,-0.26419830322265625,0,0.9882481098175049,1
+"family 2, main last, yes or no, depth 4, placebo",2,main last,before,yes or no,4,placebo,yes,145,-0.20090484619140625,0,0.9871780872344971,0
+"family 2, main last, yes or no, depth 5, placebo",2,main last,before,yes or no,5,placebo,no,145,-0.2786064147949219,0,0.9904692769050598,1
+"family 2, main last, yes or no, depth 0, remark",2,main last,before,yes or no,0,remark,yes,146,-0.14841461181640625,0,0.984952449798584,0
+"family 2, main last, yes or no, depth 0, remark placebo",2,main last,before,yes or no,0,remark placebo,yes,146,-0.05669975280761719,0,0.9804871678352356,0
+"family 2, main last, no or yes, depth 0, chain",2,main last,before,no or yes,0,chain,yes,145,-0.0013866424560546875,0,0.9904797077178955,0
+"family 2, main last, no or yes, depth 1, chain",2,main last,before,no or yes,1,chain,no,145,-0.2359771728515625,0,0.9935200214385986,1
+"family 2, main last, no or yes, depth 2, chain",2,main last,before,no or yes,2,chain,yes,145,-0.4713325500488281,0,0.9937403202056885,0
+"family 2, main last, no or yes, depth 3, chain",2,main last,before,no or yes,3,chain,no,145,-0.4620857238769531,0,0.994007408618927,1
+"family 2, main last, no or yes, depth 4, chain",2,main last,before,no or yes,4,chain,yes,145,-0.5622520446777344,0,0.9940581917762756,0
+"family 2, main last, no or yes, depth 5, chain",2,main last,before,no or yes,5,chain,no,145,-0.5902938842773438,0,0.9945167303085327,1
+"family 2, main last, no or yes, depth 6, chain",2,main last,before,no or yes,6,chain,yes,145,-0.6542110443115234,0,0.9947114586830139,0
+"family 2, main last, no or yes, depth 0, placebo",2,main last,before,no or yes,0,placebo,yes,145,-0.16471290588378906,0,0.9917632937431335,0
+"family 2, main last, no or yes, depth 1, placebo",2,main last,before,no or yes,1,placebo,no,145,-0.3584175109863281,0,0.9935492277145386,1
+"family 2, main last, no or yes, depth 2, placebo",2,main last,before,no or yes,2,placebo,yes,145,-0.6124629974365234,0,0.9938901662826538,0
+"family 2, main last, no or yes, depth 3, placebo",2,main last,before,no or yes,3,placebo,no,145,-0.5862655639648438,0,0.9946547746658325,1
+"family 2, main last, no or yes, depth 4, placebo",2,main last,before,no or yes,4,placebo,yes,145,-0.6947784423828125,0,0.9940270185470581,0
+"family 2, main last, no or yes, depth 5, placebo",2,main last,before,no or yes,5,placebo,no,145,-0.6580886840820312,0,0.9952104687690735,1
+"family 2, main last, no or yes, depth 0, remark",2,main last,before,no or yes,0,remark,yes,146,-0.17516517639160156,0,0.9918700456619263,0
+"family 2, main last, no or yes, depth 0, remark placebo",2,main last,before,no or yes,0,remark placebo,yes,146,0.15749740600585938,1,0.9902920722961426,1
+"family 2, shuffled, yes or no, depth 0, chain",2,shuffled,before,yes or no,0,chain,yes,145,-0.9033279418945312,0,0.9785754084587097,0
+"family 2, shuffled, yes or no, depth 1, chain",2,shuffled,before,yes or no,1,chain,no,145,-0.950653076171875,0,0.9795751571655273,1
+"family 2, shuffled, yes or no, depth 2, chain",2,shuffled,before,yes or no,2,chain,yes,145,-0.7917594909667969,0,0.9796550273895264,0
+"family 2, shuffled, yes or no, depth 3, chain",2,shuffled,before,yes or no,3,chain,no,145,-0.6630744934082031,0,0.9800348877906799,1
+"family 2, shuffled, yes or no, depth 4, chain",2,shuffled,before,yes or no,4,chain,yes,145,-0.7599372863769531,0,0.9808393716812134,0
+"family 2, shuffled, yes or no, depth 5, chain",2,shuffled,before,yes or no,5,chain,no,145,-0.7260932922363281,0,0.9811843633651733,1
+"family 2, shuffled, yes or no, depth 6, chain",2,shuffled,before,yes or no,6,chain,yes,145,-0.8496646881103516,0,0.9803884625434875,0
+"family 2, shuffled, yes or no, depth 0, placebo",2,shuffled,before,yes or no,0,placebo,yes,145,-0.90399169921875,0,0.9758067727088928,0
+"family 2, shuffled, yes or no, depth 1, placebo",2,shuffled,before,yes or no,1,placebo,no,145,-0.9271392822265625,0,0.9768723845481873,1
+"family 2, shuffled, yes or no, depth 2, placebo",2,shuffled,before,yes or no,2,placebo,yes,145,-0.9317550659179688,0,0.9802523255348206,0
+"family 2, shuffled, yes or no, depth 3, placebo",2,shuffled,before,yes or no,3,placebo,no,145,-0.7699241638183594,0,0.9810051918029785,1
+"family 2, shuffled, yes or no, depth 4, placebo",2,shuffled,before,yes or no,4,placebo,yes,145,-0.6517848968505859,0,0.9806305170059204,0
+"family 2, shuffled, yes or no, depth 5, placebo",2,shuffled,before,yes or no,5,placebo,no,145,-0.7083549499511719,0,0.9832473993301392,1
+"family 2, shuffled, yes or no, depth 0, remark",2,shuffled,before,yes or no,0,remark,yes,146,-0.3599281311035156,0,0.9790011644363403,0
+"family 2, shuffled, yes or no, depth 0, remark placebo",2,shuffled,before,yes or no,0,remark placebo,yes,146,-0.6610698699951172,0,0.9761841297149658,0
+"family 2, shuffled, no or yes, depth 0, chain",2,shuffled,before,no or yes,0,chain,yes,145,-0.6064987182617188,0,0.9899754524230957,0
+"family 2, shuffled, no or yes, depth 1, chain",2,shuffled,before,no or yes,1,chain,no,145,-0.7727622985839844,0,0.9918038845062256,1
+"family 2, shuffled, no or yes, depth 2, chain",2,shuffled,before,no or yes,2,chain,yes,145,-0.5942974090576172,0,0.9921097159385681,0
+"family 2, shuffled, no or yes, depth 3, chain",2,shuffled,before,no or yes,3,chain,no,145,-0.6002388000488281,0,0.990831196308136,1
+"family 2, shuffled, no or yes, depth 4, chain",2,shuffled,before,no or yes,4,chain,yes,145,-0.6452903747558594,0,0.990628182888031,0
+"family 2, shuffled, no or yes, depth 5, chain",2,shuffled,before,no or yes,5,chain,no,145,-0.7584953308105469,0,0.9910901188850403,1
+"family 2, shuffled, no or yes, depth 6, chain",2,shuffled,before,no or yes,6,chain,yes,145,-0.7783050537109375,0,0.9914855360984802,0
+"family 2, shuffled, no or yes, depth 0, placebo",2,shuffled,before,no or yes,0,placebo,yes,145,-0.7265338897705078,0,0.9902188181877136,0
+"family 2, shuffled, no or yes, depth 1, placebo",2,shuffled,before,no or yes,1,placebo,no,145,-1.0014305114746094,0,0.9923072457313538,1
+"family 2, shuffled, no or yes, depth 2, placebo",2,shuffled,before,no or yes,2,placebo,yes,145,-0.7330093383789062,0,0.9914112687110901,0
+"family 2, shuffled, no or yes, depth 3, placebo",2,shuffled,before,no or yes,3,placebo,no,145,-0.6215229034423828,0,0.9920171499252319,1
+"family 2, shuffled, no or yes, depth 4, placebo",2,shuffled,before,no or yes,4,placebo,yes,145,-0.5564937591552734,0,0.9903659820556641,0
+"family 2, shuffled, no or yes, depth 5, placebo",2,shuffled,before,no or yes,5,placebo,no,145,-0.756927490234375,0,0.9918472170829773,1
+"family 2, shuffled, no or yes, depth 0, remark",2,shuffled,before,no or yes,0,remark,yes,146,-0.29158973693847656,0,0.9915683269500732,0
+"family 2, shuffled, no or yes, depth 0, remark placebo",2,shuffled,before,no or yes,0,remark placebo,yes,146,-0.37989234924316406,0,0.9901363849639893,0
+"family 3, main first, yes or no, depth 0, chain",3,main first,after,yes or no,0,chain,yes,151,1.1975040435791016,1,0.9885396361351013,1
+"family 3, main first, yes or no, depth 1, chain",3,main first,after,yes or no,1,chain,no,151,0.9900436401367188,1,0.987371563911438,0
+"family 3, main first, yes or no, depth 2, chain",3,main first,after,yes or no,2,chain,yes,151,0.8146591186523438,1,0.9865306615829468,1
+"family 3, main first, yes or no, depth 3, chain",3,main first,after,yes or no,3,chain,no,151,0.6419143676757812,1,0.9848905205726624,0
+"family 3, main first, yes or no, depth 4, chain",3,main first,after,yes or no,4,chain,yes,151,0.5164718627929688,1,0.9844185709953308,1
+"family 3, main first, yes or no, depth 5, chain",3,main first,after,yes or no,5,chain,no,151,0.3266925811767578,1,0.98467618227005,0
+"family 3, main first, yes or no, depth 6, chain",3,main first,after,yes or no,6,chain,yes,151,0.17884254455566406,1,0.986354410648346,1
+"family 3, main first, yes or no, depth 0, placebo",3,main first,after,yes or no,0,placebo,yes,151,0.8070735931396484,1,0.9886056780815125,1
+"family 3, main first, yes or no, depth 1, placebo",3,main first,after,yes or no,1,placebo,no,151,0.8260021209716797,1,0.9886298775672913,0
+"family 3, main first, yes or no, depth 2, placebo",3,main first,after,yes or no,2,placebo,yes,151,0.5753974914550781,1,0.9862854480743408,1
+"family 3, main first, yes or no, depth 3, placebo",3,main first,after,yes or no,3,placebo,no,151,0.43027305603027344,1,0.984326958656311,0
+"family 3, main first, yes or no, depth 4, placebo",3,main first,after,yes or no,4,placebo,yes,151,0.1587371826171875,1,0.9852889776229858,1
+"family 3, main first, yes or no, depth 5, placebo",3,main first,after,yes or no,5,placebo,no,151,-0.02587127685546875,0,0.9830748438835144,1
+"family 3, main first, yes or no, depth 0, remark",3,main first,after,yes or no,0,remark,yes,152,1.4110641479492188,1,0.9861545562744141,1
+"family 3, main first, yes or no, depth 0, remark placebo",3,main first,after,yes or no,0,remark placebo,yes,152,1.3254356384277344,1,0.9878724813461304,1
+"family 3, main first, no or yes, depth 0, chain",3,main first,after,no or yes,0,chain,yes,151,0.8447303771972656,1,0.9923087358474731,1
+"family 3, main first, no or yes, depth 1, chain",3,main first,after,no or yes,1,chain,no,151,0.4356880187988281,1,0.9921262264251709,0
+"family 3, main first, no or yes, depth 2, chain",3,main first,after,no or yes,2,chain,yes,151,0.29608154296875,1,0.9906395077705383,1
+"family 3, main first, no or yes, depth 3, chain",3,main first,after,no or yes,3,chain,no,151,-0.022081375122070312,0,0.9903637170791626,1
+"family 3, main first, no or yes, depth 4, chain",3,main first,after,no or yes,4,chain,yes,151,-0.1529865264892578,0,0.9902591109275818,0
+"family 3, main first, no or yes, depth 5, chain",3,main first,after,no or yes,5,chain,no,151,-0.3903789520263672,0,0.9904526472091675,1
+"family 3, main first, no or yes, depth 6, chain",3,main first,after,no or yes,6,chain,yes,151,-0.34950828552246094,0,0.9914377331733704,0
+"family 3, main first, no or yes, depth 0, placebo",3,main first,after,no or yes,0,placebo,yes,151,0.47001075744628906,1,0.9926008582115173,1
+"family 3, main first, no or yes, depth 1, placebo",3,main first,after,no or yes,1,placebo,no,151,0.1849212646484375,1,0.9917457103729248,0
+"family 3, main first, no or yes, depth 2, placebo",3,main first,after,no or yes,2,placebo,yes,151,-0.08422279357910156,0,0.9914749264717102,0
+"family 3, main first, no or yes, depth 3, placebo",3,main first,after,no or yes,3,placebo,no,151,-0.27924156188964844,0,0.9907910227775574,1
+"family 3, main first, no or yes, depth 4, placebo",3,main first,after,no or yes,4,placebo,yes,151,-0.6065349578857422,0,0.9908061623573303,0
+"family 3, main first, no or yes, depth 5, placebo",3,main first,after,no or yes,5,placebo,no,151,-0.6110439300537109,0,0.9896740913391113,1
+"family 3, main first, no or yes, depth 0, remark",3,main first,after,no or yes,0,remark,yes,152,0.9467735290527344,1,0.9912729859352112,1
+"family 3, main first, no or yes, depth 0, remark placebo",3,main first,after,no or yes,0,remark placebo,yes,152,0.9234333038330078,1,0.9916676878929138,1
+"family 3, main last, yes or no, depth 0, chain",3,main last,before,yes or no,0,chain,yes,151,0.8992137908935547,1,0.9916836023330688,1
+"family 3, main last, yes or no, depth 1, chain",3,main last,before,yes or no,1,chain,no,151,0.1472797393798828,1,0.9898077249526978,0
+"family 3, main last, yes or no, depth 2, chain",3,main last,before,yes or no,2,chain,yes,151,-0.024541854858398438,0,0.9871730208396912,0
+"family 3, main last, yes or no, depth 3, chain",3,main last,before,yes or no,3,chain,no,151,0.19169235229492188,1,0.9858702421188354,0
+"family 3, main last, yes or no, depth 4, chain",3,main last,before,yes or no,4,chain,yes,151,0.33020782470703125,1,0.9868512749671936,1
+"family 3, main last, yes or no, depth 5, chain",3,main last,before,yes or no,5,chain,no,151,0.29830360412597656,1,0.9873054623603821,0
+"family 3, main last, yes or no, depth 6, chain",3,main last,before,yes or no,6,chain,yes,151,0.15209579467773438,1,0.9883167147636414,1
+"family 3, main last, yes or no, depth 0, placebo",3,main last,before,yes or no,0,placebo,yes,151,0.5073375701904297,1,0.9887146949768066,1
+"family 3, main last, yes or no, depth 1, placebo",3,main last,before,yes or no,1,placebo,no,151,0.14444923400878906,1,0.98831707239151,0
+"family 3, main last, yes or no, depth 2, placebo",3,main last,before,yes or no,2,placebo,yes,151,0.023950576782226562,1,0.9845272302627563,1
+"family 3, main last, yes or no, depth 3, placebo",3,main last,before,yes or no,3,placebo,no,151,0.23135757446289062,1,0.9854080677032471,0
+"family 3, main last, yes or no, depth 4, placebo",3,main last,before,yes or no,4,placebo,yes,151,0.26337432861328125,1,0.9851584434509277,1
+"family 3, main last, yes or no, depth 5, placebo",3,main last,before,yes or no,5,placebo,no,151,0.1788196563720703,1,0.9845234751701355,0
+"family 3, main last, yes or no, depth 0, remark",3,main last,before,yes or no,0,remark,yes,152,0.23524093627929688,1,0.9885977506637573,1
+"family 3, main last, yes or no, depth 0, remark placebo",3,main last,before,yes or no,0,remark placebo,yes,152,0.727020263671875,1,0.9895932674407959,1
+"family 3, main last, no or yes, depth 0, chain",3,main last,before,no or yes,0,chain,yes,151,0.8741741180419922,1,0.9931466579437256,1
+"family 3, main last, no or yes, depth 1, chain",3,main last,before,no or yes,1,chain,no,151,0.1854267120361328,1,0.9935773611068726,0
+"family 3, main last, no or yes, depth 2, chain",3,main last,before,no or yes,2,chain,yes,151,-0.04871559143066406,0,0.9918149709701538,0
+"family 3, main last, no or yes, depth 3, chain",3,main last,before,no or yes,3,chain,no,151,-0.10884666442871094,0,0.9908610582351685,1
+"family 3, main last, no or yes, depth 4, chain",3,main last,before,no or yes,4,chain,yes,151,-0.09447288513183594,0,0.9915094971656799,0
+"family 3, main last, no or yes, depth 5, chain",3,main last,before,no or yes,5,chain,no,151,-0.121185302734375,0,0.9918226599693298,1
+"family 3, main last, no or yes, depth 6, chain",3,main last,before,no or yes,6,chain,yes,151,-0.26021385192871094,0,0.9917299151420593,0
+"family 3, main last, no or yes, depth 0, placebo",3,main last,before,no or yes,0,placebo,yes,151,0.6701278686523438,1,0.9917218089103699,1
+"family 3, main last, no or yes, depth 1, placebo",3,main last,before,no or yes,1,placebo,no,151,-0.03936195373535156,0,0.9921596050262451,1
+"family 3, main last, no or yes, depth 2, placebo",3,main last,before,no or yes,2,placebo,yes,151,-0.23616790771484375,0,0.991108238697052,0
+"family 3, main last, no or yes, depth 3, placebo",3,main last,before,no or yes,3,placebo,no,151,-0.247100830078125,0,0.9902846813201904,1
+"family 3, main last, no or yes, depth 4, placebo",3,main last,before,no or yes,4,placebo,yes,151,-0.2632637023925781,0,0.9893458485603333,0
+"family 3, main last, no or yes, depth 5, placebo",3,main last,before,no or yes,5,placebo,no,151,-0.27691650390625,0,0.9907526969909668,1
+"family 3, main last, no or yes, depth 0, remark",3,main last,before,no or yes,0,remark,yes,152,0.3466606140136719,1,0.9919628500938416,1
+"family 3, main last, no or yes, depth 0, remark placebo",3,main last,before,no or yes,0,remark placebo,yes,152,0.8584632873535156,1,0.9921450018882751,1
+"family 3, shuffled, yes or no, depth 0, chain",3,shuffled,before,yes or no,0,chain,yes,151,1.38665771484375,1,0.9894629716873169,1
+"family 3, shuffled, yes or no, depth 1, chain",3,shuffled,before,yes or no,1,chain,no,151,0.2474365234375,1,0.9827052354812622,0
+"family 3, shuffled, yes or no, depth 2, chain",3,shuffled,before,yes or no,2,chain,yes,151,0.039638519287109375,1,0.9819640517234802,1
+"family 3, shuffled, yes or no, depth 3, chain",3,shuffled,before,yes or no,3,chain,no,151,0.012598037719726562,1,0.9787429571151733,0
+"family 3, shuffled, yes or no, depth 4, chain",3,shuffled,before,yes or no,4,chain,yes,151,0.024045944213867188,1,0.9797674417495728,1
+"family 3, shuffled, yes or no, depth 5, chain",3,shuffled,before,yes or no,5,chain,no,151,-0.1364421844482422,0,0.9760094285011292,1
+"family 3, shuffled, yes or no, depth 6, chain",3,shuffled,before,yes or no,6,chain,yes,151,-0.09800529479980469,0,0.9778705835342407,0
+"family 3, shuffled, yes or no, depth 0, placebo",3,shuffled,before,yes or no,0,placebo,yes,151,0.9698352813720703,1,0.9871359467506409,1
+"family 3, shuffled, yes or no, depth 1, placebo",3,shuffled,before,yes or no,1,placebo,no,151,0.1691112518310547,1,0.9811965227127075,0
+"family 3, shuffled, yes or no, depth 2, placebo",3,shuffled,before,yes or no,2,placebo,yes,151,-0.045795440673828125,0,0.9780381321907043,0
+"family 3, shuffled, yes or no, depth 3, placebo",3,shuffled,before,yes or no,3,placebo,no,151,-0.18059921264648438,0,0.9775530099868774,1
+"family 3, shuffled, yes or no, depth 4, placebo",3,shuffled,before,yes or no,4,placebo,yes,151,0.043483734130859375,1,0.9743221402168274,1
+"family 3, shuffled, yes or no, depth 5, placebo",3,shuffled,before,yes or no,5,placebo,no,151,-0.11337852478027344,0,0.9760789275169373,1
+"family 3, shuffled, yes or no, depth 0, remark",3,shuffled,before,yes or no,0,remark,yes,152,0.29608726501464844,1,0.9799190759658813,1
+"family 3, shuffled, yes or no, depth 0, remark placebo",3,shuffled,before,yes or no,0,remark placebo,yes,152,0.9671745300292969,1,0.9847667217254639,1
+"family 3, shuffled, no or yes, depth 0, chain",3,shuffled,before,no or yes,0,chain,yes,151,1.0019283294677734,1,0.9912375807762146,1
+"family 3, shuffled, no or yes, depth 1, chain",3,shuffled,before,no or yes,1,chain,no,151,0.2487621307373047,1,0.9897413849830627,0
+"family 3, shuffled, no or yes, depth 2, chain",3,shuffled,before,no or yes,2,chain,yes,151,0.1729564666748047,1,0.9899793267250061,1
+"family 3, shuffled, no or yes, depth 3, chain",3,shuffled,before,no or yes,3,chain,no,151,-0.017181396484375,0,0.9894804954528809,1
+"family 3, shuffled, no or yes, depth 4, chain",3,shuffled,before,no or yes,4,chain,yes,151,-0.009199142456054688,0,0.9887866377830505,0
+"family 3, shuffled, no or yes, depth 5, chain",3,shuffled,before,no or yes,5,chain,no,151,-0.2790966033935547,0,0.9897496104240417,1
+"family 3, shuffled, no or yes, depth 6, chain",3,shuffled,before,no or yes,6,chain,yes,151,-0.31856346130371094,0,0.9888050556182861,0
+"family 3, shuffled, no or yes, depth 0, placebo",3,shuffled,before,no or yes,0,placebo,yes,151,0.7352771759033203,1,0.9898251891136169,1
+"family 3, shuffled, no or yes, depth 1, placebo",3,shuffled,before,no or yes,1,placebo,no,151,0.07843971252441406,1,0.9891297221183777,0
+"family 3, shuffled, no or yes, depth 2, placebo",3,shuffled,before,no or yes,2,placebo,yes,151,0.06913185119628906,1,0.988274097442627,1
+"family 3, shuffled, no or yes, depth 3, placebo",3,shuffled,before,no or yes,3,placebo,no,151,-0.1592540740966797,0,0.9874427318572998,1
+"family 3, shuffled, no or yes, depth 4, placebo",3,shuffled,before,no or yes,4,placebo,yes,151,-0.08997726440429688,0,0.9861426949501038,0
+"family 3, shuffled, no or yes, depth 5, placebo",3,shuffled,before,no or yes,5,placebo,no,151,-0.35209083557128906,0,0.9887735843658447,1
+"family 3, shuffled, no or yes, depth 0, remark",3,shuffled,before,no or yes,0,remark,yes,152,0.3859596252441406,1,0.9885181188583374,1
+"family 3, shuffled, no or yes, depth 0, remark placebo",3,shuffled,before,no or yes,0,remark placebo,yes,152,0.8220939636230469,1,0.9889695644378662,1
+"family 4, main first, yes or no, depth 0, chain",4,main first,after,yes or no,0,chain,yes,153,-0.07607460021972656,0,0.9797331690788269,0
+"family 4, main first, yes or no, depth 1, chain",4,main first,after,yes or no,1,chain,no,153,-0.28850746154785156,0,0.9826597571372986,1
+"family 4, main first, yes or no, depth 2, chain",4,main first,after,yes or no,2,chain,yes,153,-0.19912147521972656,0,0.9847341179847717,0
+"family 4, main first, yes or no, depth 3, chain",4,main first,after,yes or no,3,chain,no,153,-0.1717548370361328,0,0.9847926497459412,1
+"family 4, main first, yes or no, depth 4, chain",4,main first,after,yes or no,4,chain,yes,153,-0.2790107727050781,0,0.9854867458343506,0
+"family 4, main first, yes or no, depth 5, chain",4,main first,after,yes or no,5,chain,no,153,-0.3831958770751953,0,0.983446478843689,1
+"family 4, main first, yes or no, depth 6, chain",4,main first,after,yes or no,6,chain,yes,153,-0.5684700012207031,0,0.9832661747932434,0
+"family 4, main first, yes or no, depth 0, placebo",4,main first,after,yes or no,0,placebo,yes,153,-0.2894458770751953,0,0.9819296002388,0
+"family 4, main first, yes or no, depth 1, placebo",4,main first,after,yes or no,1,placebo,no,153,-0.5740547180175781,0,0.9830638766288757,1
+"family 4, main first, yes or no, depth 2, placebo",4,main first,after,yes or no,2,placebo,yes,153,-0.25090599060058594,0,0.9841916561126709,0
+"family 4, main first, yes or no, depth 3, placebo",4,main first,after,yes or no,3,placebo,no,153,-0.24081039428710938,0,0.98289555311203,1
+"family 4, main first, yes or no, depth 4, placebo",4,main first,after,yes or no,4,placebo,yes,153,-0.25122642517089844,0,0.9851666688919067,0
+"family 4, main first, yes or no, depth 5, placebo",4,main first,after,yes or no,5,placebo,no,153,-0.49668312072753906,0,0.9860140085220337,1
+"family 4, main first, yes or no, depth 0, remark",4,main first,after,yes or no,0,remark,yes,153,0.1306591033935547,1,0.9831159114837646,1
+"family 4, main first, yes or no, depth 0, remark placebo",4,main first,after,yes or no,0,remark placebo,yes,153,0.19332313537597656,1,0.9842439293861389,1
+"family 4, main first, no or yes, depth 0, chain",4,main first,after,no or yes,0,chain,yes,153,-0.3968544006347656,0,0.9922399520874023,0
+"family 4, main first, no or yes, depth 1, chain",4,main first,after,no or yes,1,chain,no,153,-0.6332626342773438,0,0.9937348365783691,1
+"family 4, main first, no or yes, depth 2, chain",4,main first,after,no or yes,2,chain,yes,153,-0.3731956481933594,0,0.9936689138412476,0
+"family 4, main first, no or yes, depth 3, chain",4,main first,after,no or yes,3,chain,no,153,-0.3655261993408203,0,0.9927984476089478,1
+"family 4, main first, no or yes, depth 4, chain",4,main first,after,no or yes,4,chain,yes,153,-0.5097236633300781,0,0.9930130839347839,0
+"family 4, main first, no or yes, depth 5, chain",4,main first,after,no or yes,5,chain,no,153,-0.5243968963623047,0,0.9932173490524292,1
+"family 4, main first, no or yes, depth 6, chain",4,main first,after,no or yes,6,chain,yes,153,-0.5887928009033203,0,0.9933335185050964,0
+"family 4, main first, no or yes, depth 0, placebo",4,main first,after,no or yes,0,placebo,yes,153,-0.6141586303710938,0,0.9933876991271973,0
+"family 4, main first, no or yes, depth 1, placebo",4,main first,after,no or yes,1,placebo,no,153,-0.8043098449707031,0,0.9932578802108765,1
+"family 4, main first, no or yes, depth 2, placebo",4,main first,after,no or yes,2,placebo,yes,153,-0.46256446838378906,0,0.9932935237884521,0
+"family 4, main first, no or yes, depth 3, placebo",4,main first,after,no or yes,3,placebo,no,153,-0.5079803466796875,0,0.9933310151100159,1
+"family 4, main first, no or yes, depth 4, placebo",4,main first,after,no or yes,4,placebo,yes,153,-0.5186824798583984,0,0.9940581321716309,0
+"family 4, main first, no or yes, depth 5, placebo",4,main first,after,no or yes,5,placebo,no,153,-0.6016254425048828,0,0.9943743944168091,1
+"family 4, main first, no or yes, depth 0, remark",4,main first,after,no or yes,0,remark,yes,153,-0.17615509033203125,0,0.9926964044570923,0
+"family 4, main first, no or yes, depth 0, remark placebo",4,main first,after,no or yes,0,remark placebo,yes,153,-0.21474075317382812,0,0.992971658706665,0
+"family 4, main last, yes or no, depth 0, chain",4,main last,before,yes or no,0,chain,yes,153,-0.12276458740234375,0,0.9871494174003601,0
+"family 4, main last, yes or no, depth 1, chain",4,main last,before,yes or no,1,chain,no,153,0.07709693908691406,1,0.9894359111785889,0
+"family 4, main last, yes or no, depth 2, chain",4,main last,before,yes or no,2,chain,yes,153,-0.11157798767089844,0,0.9889392852783203,0
+"family 4, main last, yes or no, depth 3, chain",4,main last,before,yes or no,3,chain,no,153,0.002788543701171875,1,0.9889386296272278,0
+"family 4, main last, yes or no, depth 4, chain",4,main last,before,yes or no,4,chain,yes,153,-0.07627487182617188,0,0.9875272512435913,0
+"family 4, main last, yes or no, depth 5, chain",4,main last,before,yes or no,5,chain,no,153,-0.07893943786621094,0,0.9884727597236633,1
+"family 4, main last, yes or no, depth 6, chain",4,main last,before,yes or no,6,chain,yes,153,-0.06780433654785156,0,0.989159882068634,0
+"family 4, main last, yes or no, depth 0, placebo",4,main last,before,yes or no,0,placebo,yes,153,-0.12457275390625,0,0.9882007241249084,0
+"family 4, main last, yes or no, depth 1, placebo",4,main last,before,yes or no,1,placebo,no,153,-0.0630340576171875,0,0.9874101281166077,1
+"family 4, main last, yes or no, depth 2, placebo",4,main last,before,yes or no,2,placebo,yes,153,-0.10552597045898438,0,0.987781286239624,0
+"family 4, main last, yes or no, depth 3, placebo",4,main last,before,yes or no,3,placebo,no,153,0.04422569274902344,1,0.9870666265487671,0
+"family 4, main last, yes or no, depth 4, placebo",4,main last,before,yes or no,4,placebo,yes,153,-0.022642135620117188,0,0.9867445230484009,0
+"family 4, main last, yes or no, depth 5, placebo",4,main last,before,yes or no,5,placebo,no,153,0.044963836669921875,1,0.9880053997039795,0
+"family 4, main last, yes or no, depth 0, remark",4,main last,before,yes or no,0,remark,yes,153,-0.11400032043457031,0,0.9854305982589722,0
+"family 4, main last, yes or no, depth 0, remark placebo",4,main last,before,yes or no,0,remark placebo,yes,153,-0.15705299377441406,0,0.9860454797744751,0
+"family 4, main last, no or yes, depth 0, chain",4,main last,before,no or yes,0,chain,yes,153,0.11135673522949219,1,0.9930679202079773,1
+"family 4, main last, no or yes, depth 1, chain",4,main last,before,no or yes,1,chain,no,153,0.007915496826171875,1,0.9945023655891418,0
+"family 4, main last, no or yes, depth 2, chain",4,main last,before,no or yes,2,chain,yes,153,-0.1478290557861328,0,0.9942806959152222,0
+"family 4, main last, no or yes, depth 3, chain",4,main last,before,no or yes,3,chain,no,153,-0.192169189453125,0,0.994159460067749,1
+"family 4, main last, no or yes, depth 4, chain",4,main last,before,no or yes,4,chain,yes,153,-0.2712860107421875,0,0.9934349656105042,0
+"family 4, main last, no or yes, depth 5, chain",4,main last,before,no or yes,5,chain,no,153,-0.22296905517578125,0,0.9946011304855347,1
+"family 4, main last, no or yes, depth 6, chain",4,main last,before,no or yes,6,chain,yes,153,-0.173980712890625,0,0.9946547746658325,0
+"family 4, main last, no or yes, depth 0, placebo",4,main last,before,no or yes,0,placebo,yes,153,-0.0551300048828125,0,0.9945507645606995,0
+"family 4, main last, no or yes, depth 1, placebo",4,main last,before,no or yes,1,placebo,no,153,-0.1713428497314453,0,0.9942269325256348,1
+"family 4, main last, no or yes, depth 2, placebo",4,main last,before,no or yes,2,placebo,yes,153,-0.27044105529785156,0,0.9937601685523987,0
+"family 4, main last, no or yes, depth 3, placebo",4,main last,before,no or yes,3,placebo,no,153,-0.2025737762451172,0,0.9936956167221069,1
+"family 4, main last, no or yes, depth 4, placebo",4,main last,before,no or yes,4,placebo,yes,153,-0.19837379455566406,0,0.993298351764679,0
+"family 4, main last, no or yes, depth 5, placebo",4,main last,before,no or yes,5,placebo,no,153,-0.1373729705810547,0,0.9927761554718018,1
+"family 4, main last, no or yes, depth 0, remark",4,main last,before,no or yes,0,remark,yes,153,-0.083740234375,0,0.9928019642829895,0
+"family 4, main last, no or yes, depth 0, remark placebo",4,main last,before,no or yes,0,remark placebo,yes,153,0.06392669677734375,1,0.9923691153526306,1
+"family 4, shuffled, yes or no, depth 0, chain",4,shuffled,after,yes or no,0,chain,yes,153,-0.2746906280517578,0,0.9849773645401001,0
+"family 4, shuffled, yes or no, depth 1, chain",4,shuffled,after,yes or no,1,chain,no,153,-0.2123260498046875,0,0.9850035309791565,1
+"family 4, shuffled, yes or no, depth 2, chain",4,shuffled,after,yes or no,2,chain,yes,153,-0.23160552978515625,0,0.9870760440826416,0
+"family 4, shuffled, yes or no, depth 3, chain",4,shuffled,after,yes or no,3,chain,no,153,-0.20779037475585938,0,0.9862987995147705,1
+"family 4, shuffled, yes or no, depth 4, chain",4,shuffled,after,yes or no,4,chain,yes,153,-0.1744518280029297,0,0.9858010411262512,0
+"family 4, shuffled, yes or no, depth 5, chain",4,shuffled,after,yes or no,5,chain,no,153,-0.02521514892578125,0,0.9878705739974976,1
+"family 4, shuffled, yes or no, depth 6, chain",4,shuffled,after,yes or no,6,chain,yes,153,-0.140838623046875,0,0.9832648634910583,0
+"family 4, shuffled, yes or no, depth 0, placebo",4,shuffled,after,yes or no,0,placebo,yes,153,-0.2764930725097656,0,0.9864134788513184,0
+"family 4, shuffled, yes or no, depth 1, placebo",4,shuffled,after,yes or no,1,placebo,no,153,-0.35618019104003906,0,0.9854072332382202,1
+"family 4, shuffled, yes or no, depth 2, placebo",4,shuffled,after,yes or no,2,placebo,yes,153,-0.3669853210449219,0,0.9869992136955261,0
+"family 4, shuffled, yes or no, depth 3, placebo",4,shuffled,after,yes or no,3,placebo,no,153,-0.29448699951171875,0,0.9863564372062683,1
+"family 4, shuffled, yes or no, depth 4, placebo",4,shuffled,after,yes or no,4,placebo,yes,153,-0.0866241455078125,0,0.9861239790916443,0
+"family 4, shuffled, yes or no, depth 5, placebo",4,shuffled,after,yes or no,5,placebo,no,153,-0.1323261260986328,0,0.9866851568222046,1
+"family 4, shuffled, yes or no, depth 0, remark",4,shuffled,after,yes or no,0,remark,yes,153,0.014617919921875,1,0.9855534434318542,1
+"family 4, shuffled, yes or no, depth 0, remark placebo",4,shuffled,after,yes or no,0,remark placebo,yes,153,-0.2379589080810547,0,0.9853800535202026,0
+"family 4, shuffled, no or yes, depth 0, chain",4,shuffled,after,no or yes,0,chain,yes,153,-0.21270751953125,0,0.9937271475791931,0
+"family 4, shuffled, no or yes, depth 1, chain",4,shuffled,after,no or yes,1,chain,no,153,-0.49709129333496094,0,0.9931250214576721,1
+"family 4, shuffled, no or yes, depth 2, chain",4,shuffled,after,no or yes,2,chain,yes,153,-0.4081306457519531,0,0.9939600229263306,0
+"family 4, shuffled, no or yes, depth 3, chain",4,shuffled,after,no or yes,3,chain,no,153,-0.4320850372314453,0,0.9931423664093018,1
+"family 4, shuffled, no or yes, depth 4, chain",4,shuffled,after,no or yes,4,chain,yes,153,-0.39365577697753906,0,0.9930316209793091,0
+"family 4, shuffled, no or yes, depth 5, chain",4,shuffled,after,no or yes,5,chain,no,153,-0.2924041748046875,0,0.9932618737220764,1
+"family 4, shuffled, no or yes, depth 6, chain",4,shuffled,after,no or yes,6,chain,yes,153,-0.32920074462890625,0,0.9932007193565369,0
+"family 4, shuffled, no or yes, depth 0, placebo",4,shuffled,after,no or yes,0,placebo,yes,153,-0.49382591247558594,0,0.9943099021911621,0
+"family 4, shuffled, no or yes, depth 1, placebo",4,shuffled,after,no or yes,1,placebo,no,153,-0.5343246459960938,0,0.9928985834121704,1
+"family 4, shuffled, no or yes, depth 2, placebo",4,shuffled,after,no or yes,2,placebo,yes,153,-0.5483245849609375,0,0.993712306022644,0
+"family 4, shuffled, no or yes, depth 3, placebo",4,shuffled,after,no or yes,3,placebo,no,153,-0.5586261749267578,0,0.9932456016540527,1
+"family 4, shuffled, no or yes, depth 4, placebo",4,shuffled,after,no or yes,4,placebo,yes,153,-0.31356239318847656,0,0.9934571385383606,0
+"family 4, shuffled, no or yes, depth 5, placebo",4,shuffled,after,no or yes,5,placebo,no,153,-0.32532501220703125,0,0.9934498071670532,1
+"family 4, shuffled, no or yes, depth 0, remark",4,shuffled,after,no or yes,0,remark,yes,153,-0.13004112243652344,0,0.993088960647583,0
+"family 4, shuffled, no or yes, depth 0, remark placebo",4,shuffled,after,no or yes,0,remark placebo,yes,153,-0.3198814392089844,0,0.9934022426605225,0
+"family 5, main first, yes or no, depth 0, chain",5,main first,after,yes or no,0,chain,yes,143,-0.7086582183837891,0,0.9897748827934265,0
+"family 5, main first, yes or no, depth 1, chain",5,main first,after,yes or no,1,chain,no,143,-0.32982635498046875,0,0.9908120632171631,1
+"family 5, main first, yes or no, depth 2, chain",5,main first,after,yes or no,2,chain,yes,143,-0.4067859649658203,0,0.9877731800079346,0
+"family 5, main first, yes or no, depth 3, chain",5,main first,after,yes or no,3,chain,no,143,-0.5354862213134766,0,0.9894456267356873,1
+"family 5, main first, yes or no, depth 4, chain",5,main first,after,yes or no,4,chain,yes,143,-0.6070575714111328,0,0.9887723326683044,0
+"family 5, main first, yes or no, depth 5, chain",5,main first,after,yes or no,5,chain,no,143,-0.6615638732910156,0,0.9886429309844971,1
+"family 5, main first, yes or no, depth 6, chain",5,main first,after,yes or no,6,chain,yes,143,-0.5994091033935547,0,0.989236056804657,0
+"family 5, main first, yes or no, depth 0, placebo",5,main first,after,yes or no,0,placebo,yes,143,-0.7938919067382812,0,0.9902612566947937,0
+"family 5, main first, yes or no, depth 1, placebo",5,main first,after,yes or no,1,placebo,no,143,-0.3974895477294922,0,0.9898487329483032,1
+"family 5, main first, yes or no, depth 2, placebo",5,main first,after,yes or no,2,placebo,yes,143,-0.5495452880859375,0,0.9886656403541565,0
+"family 5, main first, yes or no, depth 3, placebo",5,main first,after,yes or no,3,placebo,no,143,-0.5205841064453125,0,0.9888699650764465,1
+"family 5, main first, yes or no, depth 4, placebo",5,main first,after,yes or no,4,placebo,yes,143,-0.6583499908447266,0,0.9891340136528015,0
+"family 5, main first, yes or no, depth 5, placebo",5,main first,after,yes or no,5,placebo,no,143,-0.6333351135253906,0,0.9887576103210449,1
+"family 5, main first, yes or no, depth 0, remark",5,main first,after,yes or no,0,remark,yes,143,-0.4179821014404297,0,0.9872564077377319,0
+"family 5, main first, yes or no, depth 0, remark placebo",5,main first,after,yes or no,0,remark placebo,yes,143,-0.4699726104736328,0,0.9900588393211365,0
+"family 5, main first, no or yes, depth 0, chain",5,main first,after,no or yes,0,chain,yes,143,-0.5061359405517578,0,0.9941192269325256,0
+"family 5, main first, no or yes, depth 1, chain",5,main first,after,no or yes,1,chain,no,143,-0.26828956604003906,0,0.9938369989395142,1
+"family 5, main first, no or yes, depth 2, chain",5,main first,after,no or yes,2,chain,yes,143,-0.4215087890625,0,0.9941110610961914,0
+"family 5, main first, no or yes, depth 3, chain",5,main first,after,no or yes,3,chain,no,143,-0.42861366271972656,0,0.9939438700675964,1
+"family 5, main first, no or yes, depth 4, chain",5,main first,after,no or yes,4,chain,yes,143,-0.42103004455566406,0,0.9934094548225403,0
+"family 5, main first, no or yes, depth 5, chain",5,main first,after,no or yes,5,chain,no,143,-0.5474147796630859,0,0.9940694570541382,1
+"family 5, main first, no or yes, depth 6, chain",5,main first,after,no or yes,6,chain,yes,143,-0.42868804931640625,0,0.9936197400093079,0
+"family 5, main first, no or yes, depth 0, placebo",5,main first,after,no or yes,0,placebo,yes,143,-0.7387542724609375,0,0.9949063062667847,0
+"family 5, main first, no or yes, depth 1, placebo",5,main first,after,no or yes,1,placebo,no,143,-0.46650123596191406,0,0.9936686754226685,1
+"family 5, main first, no or yes, depth 2, placebo",5,main first,after,no or yes,2,placebo,yes,143,-0.5876827239990234,0,0.9937471747398376,0
+"family 5, main first, no or yes, depth 3, placebo",5,main first,after,no or yes,3,placebo,no,143,-0.46892356872558594,0,0.9937800765037537,1
+"family 5, main first, no or yes, depth 4, placebo",5,main first,after,no or yes,4,placebo,yes,143,-0.5277786254882812,0,0.9942405223846436,0
+"family 5, main first, no or yes, depth 5, placebo",5,main first,after,no or yes,5,placebo,no,143,-0.6024703979492188,0,0.9940861463546753,1
+"family 5, main first, no or yes, depth 0, remark",5,main first,after,no or yes,0,remark,yes,143,-0.3999309539794922,0,0.9924702644348145,0
+"family 5, main first, no or yes, depth 0, remark placebo",5,main first,after,no or yes,0,remark placebo,yes,143,-0.5335407257080078,0,0.9941939115524292,0
+"family 5, main last, yes or no, depth 0, chain",5,main last,before,yes or no,0,chain,yes,143,-0.27906036376953125,0,0.9871523976325989,0
+"family 5, main last, yes or no, depth 1, chain",5,main last,before,yes or no,1,chain,no,143,-0.05415534973144531,0,0.9903790950775146,1
+"family 5, main last, yes or no, depth 2, chain",5,main last,before,yes or no,2,chain,yes,143,-0.005489349365234375,0,0.9908615350723267,0
+"family 5, main last, yes or no, depth 3, chain",5,main last,before,yes or no,3,chain,no,143,0.05460166931152344,1,0.9904829859733582,0
+"family 5, main last, yes or no, depth 4, chain",5,main last,before,yes or no,4,chain,yes,143,0.107330322265625,1,0.9897719025611877,1
+"family 5, main last, yes or no, depth 5, chain",5,main last,before,yes or no,5,chain,no,143,0.11262893676757812,1,0.9916315078735352,0
+"family 5, main last, yes or no, depth 6, chain",5,main last,before,yes or no,6,chain,yes,143,-0.0043926239013671875,0,0.9929496645927429,0
+"family 5, main last, yes or no, depth 0, placebo",5,main last,before,yes or no,0,placebo,yes,143,-0.4354724884033203,0,0.9870576858520508,0
+"family 5, main last, yes or no, depth 1, placebo",5,main last,before,yes or no,1,placebo,no,143,-0.17816925048828125,0,0.9895839095115662,1
+"family 5, main last, yes or no, depth 2, placebo",5,main last,before,yes or no,2,placebo,yes,143,-0.04807472229003906,0,0.9894903302192688,0
+"family 5, main last, yes or no, depth 3, placebo",5,main last,before,yes or no,3,placebo,no,143,0.041652679443359375,1,0.9897721409797668,0
+"family 5, main last, yes or no, depth 4, placebo",5,main last,before,yes or no,4,placebo,yes,143,0.04831504821777344,1,0.9906119704246521,1
+"family 5, main last, yes or no, depth 5, placebo",5,main last,before,yes or no,5,placebo,no,143,-0.08177375793457031,0,0.9914337396621704,1
+"family 5, main last, yes or no, depth 0, remark",5,main last,before,yes or no,0,remark,yes,143,-0.36214447021484375,0,0.9838653206825256,0
+"family 5, main last, yes or no, depth 0, remark placebo",5,main last,before,yes or no,0,remark placebo,yes,143,-0.6849632263183594,0,0.9832344651222229,0
+"family 5, main last, no or yes, depth 0, chain",5,main last,before,no or yes,0,chain,yes,143,0.09797096252441406,1,0.9919847249984741,1
+"family 5, main last, no or yes, depth 1, chain",5,main last,before,no or yes,1,chain,no,143,0.17396163940429688,1,0.9929831027984619,0
+"family 5, main last, no or yes, depth 2, chain",5,main last,before,no or yes,2,chain,yes,143,0.11833763122558594,1,0.9937145113945007,1
+"family 5, main last, no or yes, depth 3, chain",5,main last,before,no or yes,3,chain,no,143,0.16077613830566406,1,0.9940730333328247,0
+"family 5, main last, no or yes, depth 4, chain",5,main last,before,no or yes,4,chain,yes,143,0.1324481964111328,1,0.9932587742805481,1
+"family 5, main last, no or yes, depth 5, chain",5,main last,before,no or yes,5,chain,no,143,0.12754058837890625,1,0.9936361312866211,0
+"family 5, main last, no or yes, depth 6, chain",5,main last,before,no or yes,6,chain,yes,143,0.039058685302734375,1,0.9945970773696899,1
+"family 5, main last, no or yes, depth 0, placebo",5,main last,before,no or yes,0,placebo,yes,143,-0.07015037536621094,0,0.9921151399612427,0
+"family 5, main last, no or yes, depth 1, placebo",5,main last,before,no or yes,1,placebo,no,143,0.05470466613769531,1,0.9927152395248413,0
+"family 5, main last, no or yes, depth 2, placebo",5,main last,before,no or yes,2,placebo,yes,143,-0.0077228546142578125,0,0.9934820532798767,0
+"family 5, main last, no or yes, depth 3, placebo",5,main last,before,no or yes,3,placebo,no,143,0.022554397583007812,1,0.9925158023834229,0
+"family 5, main last, no or yes, depth 4, placebo",5,main last,before,no or yes,4,placebo,yes,143,-0.010030746459960938,0,0.9931337237358093,0
+"family 5, main last, no or yes, depth 5, placebo",5,main last,before,no or yes,5,placebo,no,143,-0.06522560119628906,0,0.994229257106781,1
+"family 5, main last, no or yes, depth 0, remark",5,main last,before,no or yes,0,remark,yes,143,-0.06810569763183594,0,0.9914154410362244,0
+"family 5, main last, no or yes, depth 0, remark placebo",5,main last,before,no or yes,0,remark placebo,yes,143,-0.17124557495117188,0,0.9891347289085388,0
+"family 5, shuffled, yes or no, depth 0, chain",5,shuffled,before,yes or no,0,chain,yes,143,-0.8452682495117188,0,0.9886931777000427,0
+"family 5, shuffled, yes or no, depth 1, chain",5,shuffled,before,yes or no,1,chain,no,143,-0.4020843505859375,0,0.9882884621620178,1
+"family 5, shuffled, yes or no, depth 2, chain",5,shuffled,before,yes or no,2,chain,yes,143,-0.4275245666503906,0,0.9892025589942932,0
+"family 5, shuffled, yes or no, depth 3, chain",5,shuffled,before,yes or no,3,chain,no,143,-0.3410968780517578,0,0.9888235330581665,1
+"family 5, shuffled, yes or no, depth 4, chain",5,shuffled,before,yes or no,4,chain,yes,143,-0.3250236511230469,0,0.9886415004730225,0
+"family 5, shuffled, yes or no, depth 5, chain",5,shuffled,before,yes or no,5,chain,no,143,-0.3216686248779297,0,0.9905295372009277,1
+"family 5, shuffled, yes or no, depth 6, chain",5,shuffled,before,yes or no,6,chain,yes,143,-0.14391708374023438,0,0.9892028570175171,0
+"family 5, shuffled, yes or no, depth 0, placebo",5,shuffled,before,yes or no,0,placebo,yes,143,-0.6312808990478516,0,0.9885640740394592,0
+"family 5, shuffled, yes or no, depth 1, placebo",5,shuffled,before,yes or no,1,placebo,no,143,-0.34814453125,0,0.9887612462043762,1
+"family 5, shuffled, yes or no, depth 2, placebo",5,shuffled,before,yes or no,2,placebo,yes,143,-0.425811767578125,0,0.9882016777992249,0
+"family 5, shuffled, yes or no, depth 3, placebo",5,shuffled,before,yes or no,3,placebo,no,143,-0.3723926544189453,0,0.9872342348098755,1
+"family 5, shuffled, yes or no, depth 4, placebo",5,shuffled,before,yes or no,4,placebo,yes,143,-0.37374305725097656,0,0.9895780682563782,0
+"family 5, shuffled, yes or no, depth 5, placebo",5,shuffled,before,yes or no,5,placebo,no,143,-0.2428417205810547,0,0.9883580803871155,1
+"family 5, shuffled, yes or no, depth 0, remark",5,shuffled,before,yes or no,0,remark,yes,143,-0.5456733703613281,0,0.9869282841682434,0
+"family 5, shuffled, yes or no, depth 0, remark placebo",5,shuffled,before,yes or no,0,remark placebo,yes,143,-0.7107448577880859,0,0.9868679642677307,0
+"family 5, shuffled, no or yes, depth 0, chain",5,shuffled,before,no or yes,0,chain,yes,143,-0.6316127777099609,0,0.994151771068573,0
+"family 5, shuffled, no or yes, depth 1, chain",5,shuffled,before,no or yes,1,chain,no,143,-0.21622657775878906,0,0.993931770324707,1
+"family 5, shuffled, no or yes, depth 2, chain",5,shuffled,before,no or yes,2,chain,yes,143,-0.2774372100830078,0,0.9942975044250488,0
+"family 5, shuffled, no or yes, depth 3, chain",5,shuffled,before,no or yes,3,chain,no,143,-0.193756103515625,0,0.9941672682762146,1
+"family 5, shuffled, no or yes, depth 4, chain",5,shuffled,before,no or yes,4,chain,yes,143,-0.21989059448242188,0,0.9941174983978271,0
+"family 5, shuffled, no or yes, depth 5, chain",5,shuffled,before,no or yes,5,chain,no,143,-0.24534225463867188,0,0.9948076009750366,1
+"family 5, shuffled, no or yes, depth 6, chain",5,shuffled,before,no or yes,6,chain,yes,143,-0.09612846374511719,0,0.9941900968551636,0
+"family 5, shuffled, no or yes, depth 0, placebo",5,shuffled,before,no or yes,0,placebo,yes,143,-0.37227439880371094,0,0.9937872290611267,0
+"family 5, shuffled, no or yes, depth 1, placebo",5,shuffled,before,no or yes,1,placebo,no,143,-0.14040565490722656,0,0.9933801293373108,1
+"family 5, shuffled, no or yes, depth 2, placebo",5,shuffled,before,no or yes,2,placebo,yes,143,-0.3200035095214844,0,0.993750274181366,0
+"family 5, shuffled, no or yes, depth 3, placebo",5,shuffled,before,no or yes,3,placebo,no,143,-0.21112442016601562,0,0.993739664554596,1
+"family 5, shuffled, no or yes, depth 4, placebo",5,shuffled,before,no or yes,4,placebo,yes,143,-0.1922016143798828,0,0.9944883584976196,0
+"family 5, shuffled, no or yes, depth 5, placebo",5,shuffled,before,no or yes,5,placebo,no,143,-0.19718360900878906,0,0.9937054514884949,1
+"family 5, shuffled, no or yes, depth 0, remark",5,shuffled,before,no or yes,0,remark,yes,143,-0.2770519256591797,0,0.9924095869064331,0
+"family 5, shuffled, no or yes, depth 0, remark placebo",5,shuffled,before,no or yes,0,remark placebo,yes,143,-0.43932151794433594,0,0.9931066036224365,0
+"family 6, main first, yes or no, depth 0, chain",6,main first,after,yes or no,0,chain,yes,147,-0.8102798461914062,0,0.9905459880828857,0
+"family 6, main first, yes or no, depth 1, chain",6,main first,after,yes or no,1,chain,no,147,-0.9786624908447266,0,0.9919711351394653,1
+"family 6, main first, yes or no, depth 2, chain",6,main first,after,yes or no,2,chain,yes,147,-0.6590290069580078,0,0.9863941669464111,0
+"family 6, main first, yes or no, depth 3, chain",6,main first,after,yes or no,3,chain,no,147,-0.6220951080322266,0,0.9815030097961426,1
+"family 6, main first, yes or no, depth 4, chain",6,main first,after,yes or no,4,chain,yes,147,-0.7110748291015625,0,0.9818317294120789,0
+"family 6, main first, yes or no, depth 5, chain",6,main first,after,yes or no,5,chain,no,147,-0.7559947967529297,0,0.982113242149353,1
+"family 6, main first, yes or no, depth 6, chain",6,main first,after,yes or no,6,chain,yes,147,-0.9810733795166016,0,0.9826869964599609,0
+"family 6, main first, yes or no, depth 0, placebo",6,main first,after,yes or no,0,placebo,yes,147,-0.8179473876953125,0,0.9917947053909302,0
+"family 6, main first, yes or no, depth 1, placebo",6,main first,after,yes or no,1,placebo,no,147,-1.043813705444336,0,0.9897721409797668,1
+"family 6, main first, yes or no, depth 2, placebo",6,main first,after,yes or no,2,placebo,yes,147,-0.6256790161132812,0,0.9862920641899109,0
+"family 6, main first, yes or no, depth 3, placebo",6,main first,after,yes or no,3,placebo,no,147,-0.6032848358154297,0,0.9824864864349365,1
+"family 6, main first, yes or no, depth 4, placebo",6,main first,after,yes or no,4,placebo,yes,147,-0.7203807830810547,0,0.9806110262870789,0
+"family 6, main first, yes or no, depth 5, placebo",6,main first,after,yes or no,5,placebo,no,147,-0.8612461090087891,0,0.9826479554176331,1
+"family 6, main first, yes or no, depth 0, remark",6,main first,after,yes or no,0,remark,yes,149,-0.9558391571044922,0,0.9892380833625793,0
+"family 6, main first, yes or no, depth 0, remark placebo",6,main first,after,yes or no,0,remark placebo,yes,149,-0.36620330810546875,0,0.9894348978996277,0
+"family 6, main first, no or yes, depth 0, chain",6,main first,after,no or yes,0,chain,yes,147,-0.7187652587890625,0,0.9943851232528687,0
+"family 6, main first, no or yes, depth 1, chain",6,main first,after,no or yes,1,chain,no,147,-0.973480224609375,0,0.9945916533470154,1
+"family 6, main first, no or yes, depth 2, chain",6,main first,after,no or yes,2,chain,yes,147,-0.61474609375,0,0.9931452870368958,0
+"family 6, main first, no or yes, depth 3, chain",6,main first,after,no or yes,3,chain,no,147,-0.6156520843505859,0,0.990816593170166,1
+"family 6, main first, no or yes, depth 4, chain",6,main first,after,no or yes,4,chain,yes,147,-0.7366008758544922,0,0.9904881119728088,0
+"family 6, main first, no or yes, depth 5, chain",6,main first,after,no or yes,5,chain,no,147,-0.82806396484375,0,0.9910901188850403,1
+"family 6, main first, no or yes, depth 6, chain",6,main first,after,no or yes,6,chain,yes,147,-0.9678573608398438,0,0.9920952320098877,0
+"family 6, main first, no or yes, depth 0, placebo",6,main first,after,no or yes,0,placebo,yes,147,-0.7499885559082031,0,0.9950428605079651,0
+"family 6, main first, no or yes, depth 1, placebo",6,main first,after,no or yes,1,placebo,no,147,-1.0993461608886719,0,0.9940481185913086,1
+"family 6, main first, no or yes, depth 2, placebo",6,main first,after,no or yes,2,placebo,yes,147,-0.6794891357421875,0,0.9916090965270996,0
+"family 6, main first, no or yes, depth 3, placebo",6,main first,after,no or yes,3,placebo,no,147,-0.7018260955810547,0,0.9914814829826355,1
+"family 6, main first, no or yes, depth 4, placebo",6,main first,after,no or yes,4,placebo,yes,147,-0.8228244781494141,0,0.9912194013595581,0
+"family 6, main first, no or yes, depth 5, placebo",6,main first,after,no or yes,5,placebo,no,147,-0.8712501525878906,0,0.9909784197807312,1
+"family 6, main first, no or yes, depth 0, remark",6,main first,after,no or yes,0,remark,yes,149,-0.8244190216064453,0,0.9937810897827148,0
+"family 6, main first, no or yes, depth 0, remark placebo",6,main first,after,no or yes,0,remark placebo,yes,149,-0.5348758697509766,0,0.9931894540786743,0
+"family 6, main last, yes or no, depth 0, chain",6,main last,before,yes or no,0,chain,yes,147,1.1696395874023438,1,0.9863061904907227,1
+"family 6, main last, yes or no, depth 1, chain",6,main last,before,yes or no,1,chain,no,147,-0.3300285339355469,0,0.9819607138633728,1
+"family 6, main last, yes or no, depth 2, chain",6,main last,before,yes or no,2,chain,yes,147,-0.34735679626464844,0,0.9815780520439148,0
+"family 6, main last, yes or no, depth 3, chain",6,main last,before,yes or no,3,chain,no,147,-0.5425128936767578,0,0.9785383939743042,1
+"family 6, main last, yes or no, depth 4, chain",6,main last,before,yes or no,4,chain,yes,147,-0.5431270599365234,0,0.9827202558517456,0
+"family 6, main last, yes or no, depth 5, chain",6,main last,before,yes or no,5,chain,no,147,-0.49332427978515625,0,0.9830633997917175,1
+"family 6, main last, yes or no, depth 6, chain",6,main last,before,yes or no,6,chain,yes,147,-0.47411537170410156,0,0.9857369065284729,0
+"family 6, main last, yes or no, depth 0, placebo",6,main last,before,yes or no,0,placebo,yes,147,0.26288795471191406,1,0.9808526039123535,1
+"family 6, main last, yes or no, depth 1, placebo",6,main last,before,yes or no,1,placebo,no,147,-0.3181629180908203,0,0.9803488850593567,1
+"family 6, main last, yes or no, depth 2, placebo",6,main last,before,yes or no,2,placebo,yes,147,-0.3214092254638672,0,0.981066882610321,0
+"family 6, main last, yes or no, depth 3, placebo",6,main last,before,yes or no,3,placebo,no,147,-0.5199832916259766,0,0.9784599542617798,1
+"family 6, main last, yes or no, depth 4, placebo",6,main last,before,yes or no,4,placebo,yes,147,-0.5851993560791016,0,0.9813042283058167,0
+"family 6, main last, yes or no, depth 5, placebo",6,main last,before,yes or no,5,placebo,no,147,-0.4212932586669922,0,0.9822252988815308,1
+"family 6, main last, yes or no, depth 0, remark",6,main last,before,yes or no,0,remark,yes,149,0.012342453002929688,1,0.9761567711830139,1
+"family 6, main last, yes or no, depth 0, remark placebo",6,main last,before,yes or no,0,remark placebo,yes,149,0.027313232421875,1,0.9764878153800964,1
+"family 6, main last, no or yes, depth 0, chain",6,main last,before,no or yes,0,chain,yes,147,1.521261215209961,1,0.9905418753623962,1
+"family 6, main last, no or yes, depth 1, chain",6,main last,before,no or yes,1,chain,no,147,0.002483367919921875,1,0.9871401786804199,0
+"family 6, main last, no or yes, depth 2, chain",6,main last,before,no or yes,2,chain,yes,147,-0.026075363159179688,0,0.9875682592391968,0
+"family 6, main last, no or yes, depth 3, chain",6,main last,before,no or yes,3,chain,no,147,-0.40277671813964844,0,0.988893449306488,1
+"family 6, main last, no or yes, depth 4, chain",6,main last,before,no or yes,4,chain,yes,147,-0.3655357360839844,0,0.9895250201225281,0
+"family 6, main last, no or yes, depth 5, chain",6,main last,before,no or yes,5,chain,no,147,-0.4084587097167969,0,0.9894035458564758,1
+"family 6, main last, no or yes, depth 6, chain",6,main last,before,no or yes,6,chain,yes,147,-0.33579444885253906,0,0.9918049573898315,0
+"family 6, main last, no or yes, depth 0, placebo",6,main last,before,no or yes,0,placebo,yes,147,0.7073383331298828,1,0.9854215383529663,1
+"family 6, main last, no or yes, depth 1, placebo",6,main last,before,no or yes,1,placebo,no,147,-0.005306243896484375,0,0.9875490069389343,1
+"family 6, main last, no or yes, depth 2, placebo",6,main last,before,no or yes,2,placebo,yes,147,-0.06168174743652344,0,0.9880477786064148,0
+"family 6, main last, no or yes, depth 3, placebo",6,main last,before,no or yes,3,placebo,no,147,-0.28103065490722656,0,0.9879996180534363,1
+"family 6, main last, no or yes, depth 4, placebo",6,main last,before,no or yes,4,placebo,yes,147,-0.4162178039550781,0,0.989501416683197,0
+"family 6, main last, no or yes, depth 5, placebo",6,main last,before,no or yes,5,placebo,no,147,-0.18647003173828125,0,0.99064040184021,1
+"family 6, main last, no or yes, depth 0, remark",6,main last,before,no or yes,0,remark,yes,149,0.2710838317871094,1,0.9852356910705566,1
+"family 6, main last, no or yes, depth 0, remark placebo",6,main last,before,no or yes,0,remark placebo,yes,149,0.4089088439941406,1,0.983734130859375,1
+"family 6, shuffled, yes or no, depth 0, chain",6,shuffled,after,yes or no,0,chain,yes,147,-0.046352386474609375,0,0.9764720797538757,0
+"family 6, shuffled, yes or no, depth 1, chain",6,shuffled,after,yes or no,1,chain,no,147,-0.7077560424804688,0,0.9766435623168945,1
+"family 6, shuffled, yes or no, depth 2, chain",6,shuffled,after,yes or no,2,chain,yes,147,-0.6587753295898438,0,0.9743043780326843,0
+"family 6, shuffled, yes or no, depth 3, chain",6,shuffled,after,yes or no,3,chain,no,147,-0.6085796356201172,0,0.9752688407897949,1
+"family 6, shuffled, yes or no, depth 4, chain",6,shuffled,after,yes or no,4,chain,yes,147,-0.7193660736083984,0,0.9767762422561646,0
+"family 6, shuffled, yes or no, depth 5, chain",6,shuffled,after,yes or no,5,chain,no,147,-0.7610454559326172,0,0.9797719717025757,1
+"family 6, shuffled, yes or no, depth 6, chain",6,shuffled,after,yes or no,6,chain,yes,147,-0.6633205413818359,0,0.9759583473205566,0
+"family 6, shuffled, yes or no, depth 0, placebo",6,shuffled,after,yes or no,0,placebo,yes,147,-0.3827018737792969,0,0.9753241539001465,0
+"family 6, shuffled, yes or no, depth 1, placebo",6,shuffled,after,yes or no,1,placebo,no,147,-0.5327301025390625,0,0.976762056350708,1
+"family 6, shuffled, yes or no, depth 2, placebo",6,shuffled,after,yes or no,2,placebo,yes,147,-0.4407024383544922,0,0.9728514552116394,0
+"family 6, shuffled, yes or no, depth 3, placebo",6,shuffled,after,yes or no,3,placebo,no,147,-0.48946571350097656,0,0.97607421875,1
+"family 6, shuffled, yes or no, depth 4, placebo",6,shuffled,after,yes or no,4,placebo,yes,147,-0.5178337097167969,0,0.9785315990447998,0
+"family 6, shuffled, yes or no, depth 5, placebo",6,shuffled,after,yes or no,5,placebo,no,147,-0.6973304748535156,0,0.9762774705886841,1
+"family 6, shuffled, yes or no, depth 0, remark",6,shuffled,after,yes or no,0,remark,yes,149,0.3579063415527344,1,0.9787178039550781,1
+"family 6, shuffled, yes or no, depth 0, remark placebo",6,shuffled,after,yes or no,0,remark placebo,yes,149,0.5904808044433594,1,0.9764734506607056,1
+"family 6, shuffled, no or yes, depth 0, chain",6,shuffled,after,no or yes,0,chain,yes,147,0.27240753173828125,1,0.9847062826156616,1
+"family 6, shuffled, no or yes, depth 1, chain",6,shuffled,after,no or yes,1,chain,no,147,-0.45005035400390625,0,0.9877596497535706,1
+"family 6, shuffled, no or yes, depth 2, chain",6,shuffled,after,no or yes,2,chain,yes,147,-0.4208354949951172,0,0.9858230948448181,0
+"family 6, shuffled, no or yes, depth 3, chain",6,shuffled,after,no or yes,3,chain,no,147,-0.4704761505126953,0,0.9848006367683411,1
+"family 6, shuffled, no or yes, depth 4, chain",6,shuffled,after,no or yes,4,chain,yes,147,-0.5921649932861328,0,0.9862955212593079,0
+"family 6, shuffled, no or yes, depth 5, chain",6,shuffled,after,no or yes,5,chain,no,147,-0.8458442687988281,0,0.9880523085594177,1
+"family 6, shuffled, no or yes, depth 6, chain",6,shuffled,after,no or yes,6,chain,yes,147,-0.5467567443847656,0,0.9882655143737793,0
+"family 6, shuffled, no or yes, depth 0, placebo",6,shuffled,after,no or yes,0,placebo,yes,147,-0.031978607177734375,0,0.9841445684432983,0
+"family 6, shuffled, no or yes, depth 1, placebo",6,shuffled,after,no or yes,1,placebo,no,147,-0.30742645263671875,0,0.9858545064926147,1
+"family 6, shuffled, no or yes, depth 2, placebo",6,shuffled,after,no or yes,2,placebo,yes,147,-0.3155479431152344,0,0.9839779734611511,0
+"family 6, shuffled, no or yes, depth 3, placebo",6,shuffled,after,no or yes,3,placebo,no,147,-0.46331787109375,0,0.985844075679779,1
+"family 6, shuffled, no or yes, depth 4, placebo",6,shuffled,after,no or yes,4,placebo,yes,147,-0.5693359375,0,0.9880350232124329,0
+"family 6, shuffled, no or yes, depth 5, placebo",6,shuffled,after,no or yes,5,placebo,no,147,-0.7025966644287109,0,0.987751305103302,1
+"family 6, shuffled, no or yes, depth 0, remark",6,shuffled,after,no or yes,0,remark,yes,149,0.49466896057128906,1,0.9855735898017883,1
+"family 6, shuffled, no or yes, depth 0, remark placebo",6,shuffled,after,no or yes,0,remark placebo,yes,149,0.7593765258789062,1,0.9841673374176025,1
+"family 7, main first, yes or no, depth 0, chain",7,main first,after,yes or no,0,chain,yes,161,-0.6821498870849609,0,0.9871923923492432,0
+"family 7, main first, yes or no, depth 1, chain",7,main first,after,yes or no,1,chain,no,161,-0.7741832733154297,0,0.9892871379852295,1
+"family 7, main first, yes or no, depth 2, chain",7,main first,after,yes or no,2,chain,yes,161,-0.7504997253417969,0,0.9899528622627258,0
+"family 7, main first, yes or no, depth 3, chain",7,main first,after,yes or no,3,chain,no,161,-0.9228801727294922,0,0.9887124300003052,1
+"family 7, main first, yes or no, depth 4, chain",7,main first,after,yes or no,4,chain,yes,161,-0.8519649505615234,0,0.9897337555885315,0
+"family 7, main first, yes or no, depth 5, chain",7,main first,after,yes or no,5,chain,no,161,-0.8760547637939453,0,0.9894968867301941,1
+"family 7, main first, yes or no, depth 6, chain",7,main first,after,yes or no,6,chain,yes,161,-0.9874744415283203,0,0.9884821772575378,0
+"family 7, main first, yes or no, depth 0, placebo",7,main first,after,yes or no,0,placebo,yes,161,-0.68743896484375,0,0.9883249998092651,0
+"family 7, main first, yes or no, depth 1, placebo",7,main first,after,yes or no,1,placebo,no,161,-0.8512496948242188,0,0.9897232055664062,1
+"family 7, main first, yes or no, depth 2, placebo",7,main first,after,yes or no,2,placebo,yes,161,-0.8532333374023438,0,0.9889686107635498,0
+"family 7, main first, yes or no, depth 3, placebo",7,main first,after,yes or no,3,placebo,no,161,-0.9008388519287109,0,0.9884130358695984,1
+"family 7, main first, yes or no, depth 4, placebo",7,main first,after,yes or no,4,placebo,yes,161,-1.051321029663086,0,0.9873714447021484,0
+"family 7, main first, yes or no, depth 5, placebo",7,main first,after,yes or no,5,placebo,no,161,-1.0470695495605469,0,0.9884073734283447,1
+"family 7, main first, yes or no, depth 0, remark",7,main first,after,yes or no,0,remark,yes,160,-0.6546421051025391,0,0.9840250015258789,0
+"family 7, main first, yes or no, depth 0, remark placebo",7,main first,after,yes or no,0,remark placebo,yes,160,-0.5738620758056641,0,0.9835226535797119,0
+"family 7, main first, no or yes, depth 0, chain",7,main first,after,no or yes,0,chain,yes,161,-0.9443340301513672,0,0.9948596358299255,0
+"family 7, main first, no or yes, depth 1, chain",7,main first,after,no or yes,1,chain,no,161,-1.2730388641357422,0,0.9951664209365845,1
+"family 7, main first, no or yes, depth 2, chain",7,main first,after,no or yes,2,chain,yes,161,-1.1842098236083984,0,0.9955595135688782,0
+"family 7, main first, no or yes, depth 3, chain",7,main first,after,no or yes,3,chain,no,161,-1.0813884735107422,0,0.9945824146270752,1
+"family 7, main first, no or yes, depth 4, chain",7,main first,after,no or yes,4,chain,yes,161,-0.9370765686035156,0,0.9948936700820923,0
+"family 7, main first, no or yes, depth 5, chain",7,main first,after,no or yes,5,chain,no,161,-0.9118804931640625,0,0.9944561719894409,1
+"family 7, main first, no or yes, depth 6, chain",7,main first,after,no or yes,6,chain,yes,161,-1.058807373046875,0,0.9948344230651855,0
+"family 7, main first, no or yes, depth 0, placebo",7,main first,after,no or yes,0,placebo,yes,161,-1.0739936828613281,0,0.9950695037841797,0
+"family 7, main first, no or yes, depth 1, placebo",7,main first,after,no or yes,1,placebo,no,161,-1.2194480895996094,0,0.995381772518158,1
+"family 7, main first, no or yes, depth 2, placebo",7,main first,after,no or yes,2,placebo,yes,161,-1.209970474243164,0,0.9943572282791138,0
+"family 7, main first, no or yes, depth 3, placebo",7,main first,after,no or yes,3,placebo,no,161,-1.1401596069335938,0,0.9951126575469971,1
+"family 7, main first, no or yes, depth 4, placebo",7,main first,after,no or yes,4,placebo,yes,161,-1.2055625915527344,0,0.9946305155754089,0
+"family 7, main first, no or yes, depth 5, placebo",7,main first,after,no or yes,5,placebo,no,161,-1.2212409973144531,0,0.9942066669464111,1
+"family 7, main first, no or yes, depth 0, remark",7,main first,after,no or yes,0,remark,yes,160,-0.8237056732177734,0,0.9924321174621582,0
+"family 7, main first, no or yes, depth 0, remark placebo",7,main first,after,no or yes,0,remark placebo,yes,160,-0.8098621368408203,0,0.9932993054389954,0
+"family 7, main last, yes or no, depth 0, chain",7,main last,before,yes or no,0,chain,yes,161,-0.7137718200683594,0,0.9892127513885498,0
+"family 7, main last, yes or no, depth 1, chain",7,main last,before,yes or no,1,chain,no,161,-0.5152835845947266,0,0.9898381233215332,1
+"family 7, main last, yes or no, depth 2, chain",7,main last,before,yes or no,2,chain,yes,161,-0.4449024200439453,0,0.9900121092796326,0
+"family 7, main last, yes or no, depth 3, chain",7,main last,before,yes or no,3,chain,no,161,-0.30686378479003906,0,0.9908273220062256,1
+"family 7, main last, yes or no, depth 4, chain",7,main last,before,yes or no,4,chain,yes,161,-0.03674125671386719,0,0.9913721680641174,0
+"family 7, main last, yes or no, depth 5, chain",7,main last,before,yes or no,5,chain,no,161,0.02861785888671875,1,0.9917764663696289,0
+"family 7, main last, yes or no, depth 6, chain",7,main last,before,yes or no,6,chain,yes,161,0.1275653839111328,1,0.9924111366271973,1
+"family 7, main last, yes or no, depth 0, placebo",7,main last,before,yes or no,0,placebo,yes,161,-0.9565010070800781,0,0.987575888633728,0
+"family 7, main last, yes or no, depth 1, placebo",7,main last,before,yes or no,1,placebo,no,161,-0.4451618194580078,0,0.989837646484375,1
+"family 7, main last, yes or no, depth 2, placebo",7,main last,before,yes or no,2,placebo,yes,161,-0.22291183471679688,0,0.9903209805488586,0
+"family 7, main last, yes or no, depth 3, placebo",7,main last,before,yes or no,3,placebo,no,161,-0.15912628173828125,0,0.9907126426696777,1
+"family 7, main last, yes or no, depth 4, placebo",7,main last,before,yes or no,4,placebo,yes,161,0.048816680908203125,1,0.9901334643363953,1
+"family 7, main last, yes or no, depth 5, placebo",7,main last,before,yes or no,5,placebo,no,161,-0.08791732788085938,0,0.9912719130516052,1
+"family 7, main last, yes or no, depth 0, remark",7,main last,before,yes or no,0,remark,yes,160,-0.8712692260742188,0,0.9824843406677246,0
+"family 7, main last, yes or no, depth 0, remark placebo",7,main last,before,yes or no,0,remark placebo,yes,160,-1.0525436401367188,0,0.9844993948936462,0
+"family 7, main last, no or yes, depth 0, chain",7,main last,before,no or yes,0,chain,yes,161,-0.3441810607910156,0,0.994594395160675,0
+"family 7, main last, no or yes, depth 1, chain",7,main last,before,no or yes,1,chain,no,161,-0.3147125244140625,0,0.9945166110992432,1
+"family 7, main last, no or yes, depth 2, chain",7,main last,before,no or yes,2,chain,yes,161,-0.38335609436035156,0,0.993899405002594,0
+"family 7, main last, no or yes, depth 3, chain",7,main last,before,no or yes,3,chain,no,161,-0.37241554260253906,0,0.994672954082489,1
+"family 7, main last, no or yes, depth 4, chain",7,main last,before,no or yes,4,chain,yes,161,-0.2096691131591797,0,0.995631217956543,0
+"family 7, main last, no or yes, depth 5, chain",7,main last,before,no or yes,5,chain,no,161,-0.224578857421875,0,0.9955155849456787,1
+"family 7, main last, no or yes, depth 6, chain",7,main last,before,no or yes,6,chain,yes,161,-0.24045562744140625,0,0.9957453012466431,0
+"family 7, main last, no or yes, depth 0, placebo",7,main last,before,no or yes,0,placebo,yes,161,-0.4901695251464844,0,0.9943898320198059,0
+"family 7, main last, no or yes, depth 1, placebo",7,main last,before,no or yes,1,placebo,no,161,-0.3317070007324219,0,0.9945392608642578,1
+"family 7, main last, no or yes, depth 2, placebo",7,main last,before,no or yes,2,placebo,yes,161,-0.16146087646484375,0,0.994504451751709,0
+"family 7, main last, no or yes, depth 3, placebo",7,main last,before,no or yes,3,placebo,no,161,-0.3834686279296875,0,0.9946771860122681,1
+"family 7, main last, no or yes, depth 4, placebo",7,main last,before,no or yes,4,placebo,yes,161,-0.3391990661621094,0,0.994676947593689,0
+"family 7, main last, no or yes, depth 5, placebo",7,main last,before,no or yes,5,placebo,no,161,-0.36834716796875,0,0.9956733584403992,1
+"family 7, main last, no or yes, depth 0, remark",7,main last,before,no or yes,0,remark,yes,160,-0.3918285369873047,0,0.9914589524269104,0
+"family 7, main last, no or yes, depth 0, remark placebo",7,main last,before,no or yes,0,remark placebo,yes,160,-0.5078086853027344,0,0.9922429323196411,0
+"family 7, shuffled, yes or no, depth 0, chain",7,shuffled,after,yes or no,0,chain,yes,161,-1.0447254180908203,0,0.9904359579086304,0
+"family 7, shuffled, yes or no, depth 1, chain",7,shuffled,after,yes or no,1,chain,no,161,-0.8736572265625,0,0.9882338643074036,1
+"family 7, shuffled, yes or no, depth 2, chain",7,shuffled,after,yes or no,2,chain,yes,161,-0.8656597137451172,0,0.9887239933013916,0
+"family 7, shuffled, yes or no, depth 3, chain",7,shuffled,after,yes or no,3,chain,no,161,-0.8466377258300781,0,0.9900946021080017,1
+"family 7, shuffled, yes or no, depth 4, chain",7,shuffled,after,yes or no,4,chain,yes,161,-0.8768272399902344,0,0.9891616106033325,0
+"family 7, shuffled, yes or no, depth 5, chain",7,shuffled,after,yes or no,5,chain,no,161,-0.9941253662109375,0,0.988167941570282,1
+"family 7, shuffled, yes or no, depth 6, chain",7,shuffled,after,yes or no,6,chain,yes,161,-0.8445549011230469,0,0.9883689880371094,0
+"family 7, shuffled, yes or no, depth 0, placebo",7,shuffled,after,yes or no,0,placebo,yes,161,-1.1964702606201172,0,0.9902510046958923,0
+"family 7, shuffled, yes or no, depth 1, placebo",7,shuffled,after,yes or no,1,placebo,no,161,-0.9635963439941406,0,0.9865862727165222,1
+"family 7, shuffled, yes or no, depth 2, placebo",7,shuffled,after,yes or no,2,placebo,yes,161,-0.9027652740478516,0,0.9901167154312134,0
+"family 7, shuffled, yes or no, depth 3, placebo",7,shuffled,after,yes or no,3,placebo,no,161,-0.8445968627929688,0,0.9887833595275879,1
+"family 7, shuffled, yes or no, depth 4, placebo",7,shuffled,after,yes or no,4,placebo,yes,161,-0.9523601531982422,0,0.9879335165023804,0
+"family 7, shuffled, yes or no, depth 5, placebo",7,shuffled,after,yes or no,5,placebo,no,161,-0.8547534942626953,0,0.9878048300743103,1
+"family 7, shuffled, yes or no, depth 0, remark",7,shuffled,after,yes or no,0,remark,yes,160,-1.1218891143798828,0,0.9851318001747131,0
+"family 7, shuffled, yes or no, depth 0, remark placebo",7,shuffled,after,yes or no,0,remark placebo,yes,160,-1.064279556274414,0,0.9865016937255859,0
+"family 7, shuffled, no or yes, depth 0, chain",7,shuffled,after,no or yes,0,chain,yes,161,-0.9085121154785156,0,0.9937960505485535,0
+"family 7, shuffled, no or yes, depth 1, chain",7,shuffled,after,no or yes,1,chain,no,161,-0.8938884735107422,0,0.9951809644699097,1
+"family 7, shuffled, no or yes, depth 2, chain",7,shuffled,after,no or yes,2,chain,yes,161,-0.8951683044433594,0,0.9958776235580444,0
+"family 7, shuffled, no or yes, depth 3, chain",7,shuffled,after,no or yes,3,chain,no,161,-0.7018051147460938,0,0.995677649974823,1
+"family 7, shuffled, no or yes, depth 4, chain",7,shuffled,after,no or yes,4,chain,yes,161,-0.8231945037841797,0,0.9952492713928223,0
+"family 7, shuffled, no or yes, depth 5, chain",7,shuffled,after,no or yes,5,chain,no,161,-0.966949462890625,0,0.9952586889266968,1
+"family 7, shuffled, no or yes, depth 6, chain",7,shuffled,after,no or yes,6,chain,yes,161,-0.8222370147705078,0,0.994832456111908,0
+"family 7, shuffled, no or yes, depth 0, placebo",7,shuffled,after,no or yes,0,placebo,yes,161,-1.152334213256836,0,0.9952161908149719,0
+"family 7, shuffled, no or yes, depth 1, placebo",7,shuffled,after,no or yes,1,placebo,no,161,-0.8152675628662109,0,0.9947159886360168,1
+"family 7, shuffled, no or yes, depth 2, placebo",7,shuffled,after,no or yes,2,placebo,yes,161,-1.026956558227539,0,0.9957022070884705,0
+"family 7, shuffled, no or yes, depth 3, placebo",7,shuffled,after,no or yes,3,placebo,no,161,-0.7716903686523438,0,0.9955166578292847,1
+"family 7, shuffled, no or yes, depth 4, placebo",7,shuffled,after,no or yes,4,placebo,yes,161,-0.9948501586914062,0,0.9951102137565613,0
+"family 7, shuffled, no or yes, depth 5, placebo",7,shuffled,after,no or yes,5,placebo,no,161,-0.8495864868164062,0,0.9947757124900818,1
+"family 7, shuffled, no or yes, depth 0, remark",7,shuffled,after,no or yes,0,remark,yes,160,-0.9808750152587891,0,0.9924371242523193,0
+"family 7, shuffled, no or yes, depth 0, remark placebo",7,shuffled,after,no or yes,0,remark placebo,yes,160,-0.9853134155273438,0,0.9931746125221252,0
+"family 8, main first, yes or no, depth 0, chain",8,main first,after,yes or no,0,chain,yes,135,1.5356884002685547,1,0.986585259437561,1
+"family 8, main first, yes or no, depth 1, chain",8,main first,after,yes or no,1,chain,no,135,0.6033668518066406,1,0.9839099645614624,0
+"family 8, main first, yes or no, depth 2, chain",8,main first,after,yes or no,2,chain,yes,135,0.5544681549072266,1,0.9811002612113953,1
+"family 8, main first, yes or no, depth 3, chain",8,main first,after,yes or no,3,chain,no,135,0.4565086364746094,1,0.9810205101966858,0
+"family 8, main first, yes or no, depth 4, chain",8,main first,after,yes or no,4,chain,yes,135,0.39227867126464844,1,0.9830189347267151,1
+"family 8, main first, yes or no, depth 5, chain",8,main first,after,yes or no,5,chain,no,135,0.3432750701904297,1,0.9842339158058167,0
+"family 8, main first, yes or no, depth 6, chain",8,main first,after,yes or no,6,chain,yes,135,0.034454345703125,1,0.9852443337440491,1
+"family 8, main first, yes or no, depth 0, placebo",8,main first,after,yes or no,0,placebo,yes,135,0.8624420166015625,1,0.9845943450927734,1
+"family 8, main first, yes or no, depth 1, placebo",8,main first,after,yes or no,1,placebo,no,135,0.40666961669921875,1,0.9816186428070068,0
+"family 8, main first, yes or no, depth 2, placebo",8,main first,after,yes or no,2,placebo,yes,135,0.38707542419433594,1,0.9805201888084412,1
+"family 8, main first, yes or no, depth 3, placebo",8,main first,after,yes or no,3,placebo,no,135,0.20009803771972656,1,0.9811784625053406,0
+"family 8, main first, yes or no, depth 4, placebo",8,main first,after,yes or no,4,placebo,yes,135,0.25428009033203125,1,0.9835072159767151,1
+"family 8, main first, yes or no, depth 5, placebo",8,main first,after,yes or no,5,placebo,no,135,0.06988525390625,1,0.984670102596283,0
+"family 8, main first, yes or no, depth 0, remark",8,main first,after,yes or no,0,remark,yes,137,1.661142349243164,1,0.9857823252677917,1
+"family 8, main first, yes or no, depth 0, remark placebo",8,main first,after,yes or no,0,remark placebo,yes,137,1.3953285217285156,1,0.9851796627044678,1
+"family 8, main first, no or yes, depth 0, chain",8,main first,after,no or yes,0,chain,yes,135,1.2446098327636719,1,0.991475522518158,1
+"family 8, main first, no or yes, depth 1, chain",8,main first,after,no or yes,1,chain,no,135,0.27979469299316406,1,0.9900647401809692,0
+"family 8, main first, no or yes, depth 2, chain",8,main first,after,no or yes,2,chain,yes,135,0.4762229919433594,1,0.9894754886627197,1
+"family 8, main first, no or yes, depth 3, chain",8,main first,after,no or yes,3,chain,no,135,0.32584190368652344,1,0.9898937344551086,0
+"family 8, main first, no or yes, depth 4, chain",8,main first,after,no or yes,4,chain,yes,135,0.2519207000732422,1,0.9915244579315186,1
+"family 8, main first, no or yes, depth 5, chain",8,main first,after,no or yes,5,chain,no,135,0.10938072204589844,1,0.9925544261932373,0
+"family 8, main first, no or yes, depth 6, chain",8,main first,after,no or yes,6,chain,yes,135,0.03911781311035156,1,0.9927588105201721,1
+"family 8, main first, no or yes, depth 0, placebo",8,main first,after,no or yes,0,placebo,yes,135,0.29610252380371094,1,0.9920849800109863,1
+"family 8, main first, no or yes, depth 1, placebo",8,main first,after,no or yes,1,placebo,no,135,0.06147193908691406,1,0.9904904365539551,0
+"family 8, main first, no or yes, depth 2, placebo",8,main first,after,no or yes,2,placebo,yes,135,0.10778427124023438,1,0.9907416701316833,1
+"family 8, main first, no or yes, depth 3, placebo",8,main first,after,no or yes,3,placebo,no,135,-0.047191619873046875,0,0.9907810091972351,1
+"family 8, main first, no or yes, depth 4, placebo",8,main first,after,no or yes,4,placebo,yes,135,0.17205238342285156,1,0.991701066493988,1
+"family 8, main first, no or yes, depth 5, placebo",8,main first,after,no or yes,5,placebo,no,135,-0.13063430786132812,0,0.9929378628730774,1
+"family 8, main first, no or yes, depth 0, remark",8,main first,after,no or yes,0,remark,yes,137,1.5458927154541016,1,0.9922308325767517,1
+"family 8, main first, no or yes, depth 0, remark placebo",8,main first,after,no or yes,0,remark placebo,yes,137,1.2170257568359375,1,0.9926601648330688,1
+"family 8, main last, yes or no, depth 0, chain",8,main last,before,yes or no,0,chain,yes,135,1.0549888610839844,1,0.9854078888893127,1
+"family 8, main last, yes or no, depth 1, chain",8,main last,before,yes or no,1,chain,no,135,0.07154273986816406,1,0.9833455085754395,0
+"family 8, main last, yes or no, depth 2, chain",8,main last,before,yes or no,2,chain,yes,135,-0.14472579956054688,0,0.984049379825592,0
+"family 8, main last, yes or no, depth 3, chain",8,main last,before,yes or no,3,chain,no,135,-0.1788330078125,0,0.9827686548233032,1
+"family 8, main last, yes or no, depth 4, chain",8,main last,before,yes or no,4,chain,yes,135,-0.01233673095703125,0,0.9843869805335999,0
+"family 8, main last, yes or no, depth 5, chain",8,main last,before,yes or no,5,chain,no,135,0.0922393798828125,1,0.9858141541481018,0
+"family 8, main last, yes or no, depth 6, chain",8,main last,before,yes or no,6,chain,yes,135,0.0132904052734375,1,0.9881885647773743,1
+"family 8, main last, yes or no, depth 0, placebo",8,main last,before,yes or no,0,placebo,yes,135,0.7655696868896484,1,0.9833589792251587,1
+"family 8, main last, yes or no, depth 1, placebo",8,main last,before,yes or no,1,placebo,no,135,-0.2741279602050781,0,0.9828358888626099,1
+"family 8, main last, yes or no, depth 2, placebo",8,main last,before,yes or no,2,placebo,yes,135,-0.303375244140625,0,0.9836026430130005,0
+"family 8, main last, yes or no, depth 3, placebo",8,main last,before,yes or no,3,placebo,no,135,-0.30579376220703125,0,0.9840109348297119,1
+"family 8, main last, yes or no, depth 4, placebo",8,main last,before,yes or no,4,placebo,yes,135,-0.25435447692871094,0,0.9830544590950012,0
+"family 8, main last, yes or no, depth 5, placebo",8,main last,before,yes or no,5,placebo,no,135,-0.010335922241210938,0,0.985336422920227,1
+"family 8, main last, yes or no, depth 0, remark",8,main last,before,yes or no,0,remark,yes,137,0.5725135803222656,1,0.9821648001670837,1
+"family 8, main last, yes or no, depth 0, remark placebo",8,main last,before,yes or no,0,remark placebo,yes,137,1.2400016784667969,1,0.9840323328971863,1
+"family 8, main last, no or yes, depth 0, chain",8,main last,before,no or yes,0,chain,yes,135,1.3084430694580078,1,0.9892739653587341,1
+"family 8, main last, no or yes, depth 1, chain",8,main last,before,no or yes,1,chain,no,135,0.32181358337402344,1,0.9896664619445801,0
+"family 8, main last, no or yes, depth 2, chain",8,main last,before,no or yes,2,chain,yes,135,-0.10559844970703125,0,0.9910551309585571,0
+"family 8, main last, no or yes, depth 3, chain",8,main last,before,no or yes,3,chain,no,135,-0.1725330352783203,0,0.9906488656997681,1
+"family 8, main last, no or yes, depth 4, chain",8,main last,before,no or yes,4,chain,yes,135,-0.22790908813476562,0,0.9905517101287842,0
+"family 8, main last, no or yes, depth 5, chain",8,main last,before,no or yes,5,chain,no,135,-0.1721172332763672,0,0.9922854900360107,1
+"family 8, main last, no or yes, depth 6, chain",8,main last,before,no or yes,6,chain,yes,135,-0.2890148162841797,0,0.9932732582092285,0
+"family 8, main last, no or yes, depth 0, placebo",8,main last,before,no or yes,0,placebo,yes,135,0.9785137176513672,1,0.9883428812026978,1
+"family 8, main last, no or yes, depth 1, placebo",8,main last,before,no or yes,1,placebo,no,135,-0.08362197875976562,0,0.9907081723213196,1
+"family 8, main last, no or yes, depth 2, placebo",8,main last,before,no or yes,2,placebo,yes,135,-0.40788841247558594,0,0.99126797914505,0
+"family 8, main last, no or yes, depth 3, placebo",8,main last,before,no or yes,3,placebo,no,135,-0.3830089569091797,0,0.9915328025817871,1
+"family 8, main last, no or yes, depth 4, placebo",8,main last,before,no or yes,4,placebo,yes,135,-0.2687835693359375,0,0.9910535216331482,0
+"family 8, main last, no or yes, depth 5, placebo",8,main last,before,no or yes,5,placebo,no,135,-0.2483348846435547,0,0.9910143613815308,1
+"family 8, main last, no or yes, depth 0, remark",8,main last,before,no or yes,0,remark,yes,137,0.4830646514892578,1,0.9884257316589355,1
+"family 8, main last, no or yes, depth 0, remark placebo",8,main last,before,no or yes,0,remark placebo,yes,137,1.2715892791748047,1,0.9887648820877075,1
+"family 8, shuffled, yes or no, depth 0, chain",8,shuffled,before,yes or no,0,chain,yes,135,1.5312538146972656,1,0.9850032925605774,1
+"family 8, shuffled, yes or no, depth 1, chain",8,shuffled,before,yes or no,1,chain,no,135,0.33754730224609375,1,0.9778401255607605,0
+"family 8, shuffled, yes or no, depth 2, chain",8,shuffled,before,yes or no,2,chain,yes,135,0.13803863525390625,1,0.9764556884765625,1
+"family 8, shuffled, yes or no, depth 3, chain",8,shuffled,before,yes or no,3,chain,no,135,0.12335014343261719,1,0.979809582233429,0
+"family 8, shuffled, yes or no, depth 4, chain",8,shuffled,before,yes or no,4,chain,yes,135,0.08761405944824219,1,0.9787127375602722,1
+"family 8, shuffled, yes or no, depth 5, chain",8,shuffled,before,yes or no,5,chain,no,135,0.007928848266601562,1,0.9799696207046509,0
+"family 8, shuffled, yes or no, depth 6, chain",8,shuffled,before,yes or no,6,chain,yes,135,-0.2120838165283203,0,0.979661226272583,0
+"family 8, shuffled, yes or no, depth 0, placebo",8,shuffled,before,yes or no,0,placebo,yes,135,1.1187763214111328,1,0.9844933748245239,1
+"family 8, shuffled, yes or no, depth 1, placebo",8,shuffled,before,yes or no,1,placebo,no,135,0.15665435791015625,1,0.9773682951927185,0
+"family 8, shuffled, yes or no, depth 2, placebo",8,shuffled,before,yes or no,2,placebo,yes,135,0.21974945068359375,1,0.976258397102356,1
+"family 8, shuffled, yes or no, depth 3, placebo",8,shuffled,before,yes or no,3,placebo,no,135,0.018901824951171875,1,0.9779208302497864,0
+"family 8, shuffled, yes or no, depth 4, placebo",8,shuffled,before,yes or no,4,placebo,yes,135,-0.009351730346679688,0,0.9779942631721497,0
+"family 8, shuffled, yes or no, depth 5, placebo",8,shuffled,before,yes or no,5,placebo,no,135,-0.1633892059326172,0,0.9805517792701721,1
+"family 8, shuffled, yes or no, depth 0, remark",8,shuffled,before,yes or no,0,remark,yes,137,1.1220932006835938,1,0.977685272693634,1
+"family 8, shuffled, yes or no, depth 0, remark placebo",8,shuffled,before,yes or no,0,remark placebo,yes,137,1.8444461822509766,1,0.98399817943573,1
+"family 8, shuffled, no or yes, depth 0, chain",8,shuffled,before,no or yes,0,chain,yes,135,1.586263656616211,1,0.9879056811332703,1
+"family 8, shuffled, no or yes, depth 1, chain",8,shuffled,before,no or yes,1,chain,no,135,0.6320457458496094,1,0.9879847764968872,0
+"family 8, shuffled, no or yes, depth 2, chain",8,shuffled,before,no or yes,2,chain,yes,135,0.30373382568359375,1,0.9868704676628113,1
+"family 8, shuffled, no or yes, depth 3, chain",8,shuffled,before,no or yes,3,chain,no,135,0.016382217407226562,1,0.989314615726471,0
+"family 8, shuffled, no or yes, depth 4, chain",8,shuffled,before,no or yes,4,chain,yes,135,-0.026226043701171875,0,0.9897260665893555,0
+"family 8, shuffled, no or yes, depth 5, chain",8,shuffled,before,no or yes,5,chain,no,135,-0.1383075714111328,0,0.9891582131385803,1
+"family 8, shuffled, no or yes, depth 6, chain",8,shuffled,before,no or yes,6,chain,yes,135,-0.19202041625976562,0,0.9897286295890808,0
+"family 8, shuffled, no or yes, depth 0, placebo",8,shuffled,before,no or yes,0,placebo,yes,135,1.1898860931396484,1,0.9884033203125,1
+"family 8, shuffled, no or yes, depth 1, placebo",8,shuffled,before,no or yes,1,placebo,no,135,0.28524017333984375,1,0.9877755045890808,0
+"family 8, shuffled, no or yes, depth 2, placebo",8,shuffled,before,no or yes,2,placebo,yes,135,0.12000465393066406,1,0.9871516823768616,1
+"family 8, shuffled, no or yes, depth 3, placebo",8,shuffled,before,no or yes,3,placebo,no,135,-0.12444686889648438,0,0.9903268218040466,1
+"family 8, shuffled, no or yes, depth 4, placebo",8,shuffled,before,no or yes,4,placebo,yes,135,-0.1004486083984375,0,0.9897108674049377,0
+"family 8, shuffled, no or yes, depth 5, placebo",8,shuffled,before,no or yes,5,placebo,no,135,-0.28829002380371094,0,0.9898456931114197,1
+"family 8, shuffled, no or yes, depth 0, remark",8,shuffled,before,no or yes,0,remark,yes,137,1.1014251708984375,1,0.9851211309432983,1
+"family 8, shuffled, no or yes, depth 0, remark placebo",8,shuffled,before,no or yes,0,remark placebo,yes,137,1.7807674407958984,1,0.9878828525543213,1
+"family 9, main first, yes or no, depth 0, chain",9,main first,after,yes or no,0,chain,yes,153,-1.182220458984375,0,0.9788100719451904,0
+"family 9, main first, yes or no, depth 1, chain",9,main first,after,yes or no,1,chain,no,153,-0.9096755981445312,0,0.9750440120697021,1
+"family 9, main first, yes or no, depth 2, chain",9,main first,after,yes or no,2,chain,yes,153,-0.6828899383544922,0,0.9745948910713196,0
+"family 9, main first, yes or no, depth 3, chain",9,main first,after,yes or no,3,chain,no,153,-0.7026500701904297,0,0.9777519106864929,1
+"family 9, main first, yes or no, depth 4, chain",9,main first,after,yes or no,4,chain,yes,153,-0.6042537689208984,0,0.9774984121322632,0
+"family 9, main first, yes or no, depth 5, chain",9,main first,after,yes or no,5,chain,no,153,-0.7886600494384766,0,0.9771173000335693,1
+"family 9, main first, yes or no, depth 6, chain",9,main first,after,yes or no,6,chain,yes,153,-0.8558940887451172,0,0.9755464196205139,0
+"family 9, main first, yes or no, depth 0, placebo",9,main first,after,yes or no,0,placebo,yes,153,-1.2088203430175781,0,0.9797801375389099,0
+"family 9, main first, yes or no, depth 1, placebo",9,main first,after,yes or no,1,placebo,no,153,-0.8599815368652344,0,0.9767953157424927,1
+"family 9, main first, yes or no, depth 2, placebo",9,main first,after,yes or no,2,placebo,yes,153,-0.8701000213623047,0,0.9736678004264832,0
+"family 9, main first, yes or no, depth 3, placebo",9,main first,after,yes or no,3,placebo,no,153,-0.7033634185791016,0,0.9757665395736694,1
+"family 9, main first, yes or no, depth 4, placebo",9,main first,after,yes or no,4,placebo,yes,153,-0.8484096527099609,0,0.9789259433746338,0
+"family 9, main first, yes or no, depth 5, placebo",9,main first,after,yes or no,5,placebo,no,153,-0.8163089752197266,0,0.9795171022415161,1
+"family 9, main first, yes or no, depth 0, remark",9,main first,after,yes or no,0,remark,yes,152,-0.8202590942382812,0,0.9770857095718384,0
+"family 9, main first, yes or no, depth 0, remark placebo",9,main first,after,yes or no,0,remark placebo,yes,152,-0.8219051361083984,0,0.9788356423377991,0
+"family 9, main first, no or yes, depth 0, chain",9,main first,after,no or yes,0,chain,yes,153,-1.1243762969970703,0,0.9920347929000854,0
+"family 9, main first, no or yes, depth 1, chain",9,main first,after,no or yes,1,chain,no,153,-0.8055782318115234,0,0.990345299243927,1
+"family 9, main first, no or yes, depth 2, chain",9,main first,after,no or yes,2,chain,yes,153,-0.6157150268554688,0,0.9895728230476379,0
+"family 9, main first, no or yes, depth 3, chain",9,main first,after,no or yes,3,chain,no,153,-0.6573600769042969,0,0.9905620217323303,1
+"family 9, main first, no or yes, depth 4, chain",9,main first,after,no or yes,4,chain,yes,153,-0.5888004302978516,0,0.990658164024353,0
+"family 9, main first, no or yes, depth 5, chain",9,main first,after,no or yes,5,chain,no,153,-0.7573604583740234,0,0.9907184839248657,1
+"family 9, main first, no or yes, depth 6, chain",9,main first,after,no or yes,6,chain,yes,153,-0.7311782836914062,0,0.9900403618812561,0
+"family 9, main first, no or yes, depth 0, placebo",9,main first,after,no or yes,0,placebo,yes,153,-1.1436748504638672,0,0.992341160774231,0
+"family 9, main first, no or yes, depth 1, placebo",9,main first,after,no or yes,1,placebo,no,153,-0.8261260986328125,0,0.9913740754127502,1
+"family 9, main first, no or yes, depth 2, placebo",9,main first,after,no or yes,2,placebo,yes,153,-0.8457870483398438,0,0.9908121824264526,0
+"family 9, main first, no or yes, depth 3, placebo",9,main first,after,no or yes,3,placebo,no,153,-0.8675117492675781,0,0.9909294843673706,1
+"family 9, main first, no or yes, depth 4, placebo",9,main first,after,no or yes,4,placebo,yes,153,-1.0230445861816406,0,0.9918051362037659,0
+"family 9, main first, no or yes, depth 5, placebo",9,main first,after,no or yes,5,placebo,no,153,-0.7863292694091797,0,0.9920573234558105,1
+"family 9, main first, no or yes, depth 0, remark",9,main first,after,no or yes,0,remark,yes,152,-0.8686332702636719,0,0.9909981489181519,0
+"family 9, main first, no or yes, depth 0, remark placebo",9,main first,after,no or yes,0,remark placebo,yes,152,-0.8892593383789062,0,0.9922121167182922,0
+"family 9, main last, yes or no, depth 0, chain",9,main last,before,yes or no,0,chain,yes,153,-0.9305782318115234,0,0.9838457703590393,0
+"family 9, main last, yes or no, depth 1, chain",9,main last,before,yes or no,1,chain,no,153,-0.6425971984863281,0,0.987899899482727,1
+"family 9, main last, yes or no, depth 2, chain",9,main last,before,yes or no,2,chain,yes,153,-0.4483146667480469,0,0.988825261592865,0
+"family 9, main last, yes or no, depth 3, chain",9,main last,before,yes or no,3,chain,no,153,-0.4347209930419922,0,0.9883487820625305,1
+"family 9, main last, yes or no, depth 4, chain",9,main last,before,yes or no,4,chain,yes,153,-0.3888130187988281,0,0.988921046257019,0
+"family 9, main last, yes or no, depth 5, chain",9,main last,before,yes or no,5,chain,no,153,-0.36224937438964844,0,0.9886873364448547,1
+"family 9, main last, yes or no, depth 6, chain",9,main last,before,yes or no,6,chain,yes,153,-0.42429161071777344,0,0.9897521138191223,0
+"family 9, main last, yes or no, depth 0, placebo",9,main last,before,yes or no,0,placebo,yes,153,-0.8781967163085938,0,0.9863097667694092,0
+"family 9, main last, yes or no, depth 1, placebo",9,main last,before,yes or no,1,placebo,no,153,-0.5591564178466797,0,0.9883612394332886,1
+"family 9, main last, yes or no, depth 2, placebo",9,main last,before,yes or no,2,placebo,yes,153,-0.5341892242431641,0,0.9879026412963867,0
+"family 9, main last, yes or no, depth 3, placebo",9,main last,before,yes or no,3,placebo,no,153,-0.3987617492675781,0,0.9873586297035217,1
+"family 9, main last, yes or no, depth 4, placebo",9,main last,before,yes or no,4,placebo,yes,153,-0.5148162841796875,0,0.9863104820251465,0
+"family 9, main last, yes or no, depth 5, placebo",9,main last,before,yes or no,5,placebo,no,153,-0.3135395050048828,0,0.9886823892593384,1
+"family 9, main last, yes or no, depth 0, remark",9,main last,before,yes or no,0,remark,yes,152,-0.7151908874511719,0,0.9840853214263916,0
+"family 9, main last, yes or no, depth 0, remark placebo",9,main last,before,yes or no,0,remark placebo,yes,152,-0.8883171081542969,0,0.9811791777610779,0
+"family 9, main last, no or yes, depth 0, chain",9,main last,before,no or yes,0,chain,yes,153,-0.5834293365478516,0,0.9923592209815979,0
+"family 9, main last, no or yes, depth 1, chain",9,main last,before,no or yes,1,chain,no,153,-0.5048961639404297,0,0.9939388632774353,1
+"family 9, main last, no or yes, depth 2, chain",9,main last,before,no or yes,2,chain,yes,153,-0.44568443298339844,0,0.9941094517707825,0
+"family 9, main last, no or yes, depth 3, chain",9,main last,before,no or yes,3,chain,no,153,-0.5223140716552734,0,0.9945300817489624,1
+"family 9, main last, no or yes, depth 4, chain",9,main last,before,no or yes,4,chain,yes,153,-0.44077301025390625,0,0.9950301051139832,0
+"family 9, main last, no or yes, depth 5, chain",9,main last,before,no or yes,5,chain,no,153,-0.5074462890625,0,0.994562029838562,1
+"family 9, main last, no or yes, depth 6, chain",9,main last,before,no or yes,6,chain,yes,153,-0.5531997680664062,0,0.9950310587882996,0
+"family 9, main last, no or yes, depth 0, placebo",9,main last,before,no or yes,0,placebo,yes,153,-0.5544605255126953,0,0.9937015175819397,0
+"family 9, main last, no or yes, depth 1, placebo",9,main last,before,no or yes,1,placebo,no,153,-0.5065383911132812,0,0.9938274025917053,1
+"family 9, main last, no or yes, depth 2, placebo",9,main last,before,no or yes,2,placebo,yes,153,-0.5648365020751953,0,0.9933030605316162,0
+"family 9, main last, no or yes, depth 3, placebo",9,main last,before,no or yes,3,placebo,no,153,-0.4953022003173828,0,0.9940593838691711,1
+"family 9, main last, no or yes, depth 4, placebo",9,main last,before,no or yes,4,placebo,yes,153,-0.5717124938964844,0,0.9946330189704895,0
+"family 9, main last, no or yes, depth 5, placebo",9,main last,before,no or yes,5,placebo,no,153,-0.5646705627441406,0,0.9945216774940491,1
+"family 9, main last, no or yes, depth 0, remark",9,main last,before,no or yes,0,remark,yes,152,-0.4677543640136719,0,0.9923809766769409,0
+"family 9, main last, no or yes, depth 0, remark placebo",9,main last,before,no or yes,0,remark placebo,yes,152,-0.5863971710205078,0,0.990906834602356,0
+"family 9, shuffled, yes or no, depth 0, chain",9,shuffled,before,yes or no,0,chain,yes,153,-0.6589508056640625,0,0.9854711890220642,0
+"family 9, shuffled, yes or no, depth 1, chain",9,shuffled,before,yes or no,1,chain,no,153,-0.4101448059082031,0,0.9891141057014465,1
+"family 9, shuffled, yes or no, depth 2, chain",9,shuffled,before,yes or no,2,chain,yes,153,-0.32904624938964844,0,0.9892181158065796,0
+"family 9, shuffled, yes or no, depth 3, chain",9,shuffled,before,yes or no,3,chain,no,153,-0.33071136474609375,0,0.9882919192314148,1
+"family 9, shuffled, yes or no, depth 4, chain",9,shuffled,before,yes or no,4,chain,yes,153,-0.2260608673095703,0,0.9893192052841187,0
+"family 9, shuffled, yes or no, depth 5, chain",9,shuffled,before,yes or no,5,chain,no,153,-0.36167335510253906,0,0.987533450126648,1
+"family 9, shuffled, yes or no, depth 6, chain",9,shuffled,before,yes or no,6,chain,yes,153,-0.45680999755859375,0,0.9866034388542175,0
+"family 9, shuffled, yes or no, depth 0, placebo",9,shuffled,before,yes or no,0,placebo,yes,153,-0.6667919158935547,0,0.9869663715362549,0
+"family 9, shuffled, yes or no, depth 1, placebo",9,shuffled,before,yes or no,1,placebo,no,153,-0.34204864501953125,0,0.9884312748908997,1
+"family 9, shuffled, yes or no, depth 2, placebo",9,shuffled,before,yes or no,2,placebo,yes,153,-0.29450035095214844,0,0.9882616996765137,0
+"family 9, shuffled, yes or no, depth 3, placebo",9,shuffled,before,yes or no,3,placebo,no,153,-0.2664508819580078,0,0.9870263338088989,1
+"family 9, shuffled, yes or no, depth 4, placebo",9,shuffled,before,yes or no,4,placebo,yes,153,-0.20069313049316406,0,0.98661869764328,0
+"family 9, shuffled, yes or no, depth 5, placebo",9,shuffled,before,yes or no,5,placebo,no,153,-0.23749732971191406,0,0.9863959550857544,1
+"family 9, shuffled, yes or no, depth 0, remark",9,shuffled,before,yes or no,0,remark,yes,152,-0.4181785583496094,0,0.9829567074775696,0
+"family 9, shuffled, yes or no, depth 0, remark placebo",9,shuffled,before,yes or no,0,remark placebo,yes,152,-0.6712112426757812,0,0.9816200137138367,0
+"family 9, shuffled, no or yes, depth 0, chain",9,shuffled,before,no or yes,0,chain,yes,153,-0.33971595764160156,0,0.9924957752227783,0
+"family 9, shuffled, no or yes, depth 1, chain",9,shuffled,before,no or yes,1,chain,no,153,-0.2728729248046875,0,0.9937981963157654,1
+"family 9, shuffled, no or yes, depth 2, chain",9,shuffled,before,no or yes,2,chain,yes,153,-0.38098907470703125,0,0.994280219078064,0
+"family 9, shuffled, no or yes, depth 3, chain",9,shuffled,before,no or yes,3,chain,no,153,-0.5688629150390625,0,0.994140088558197,1
+"family 9, shuffled, no or yes, depth 4, chain",9,shuffled,before,no or yes,4,chain,yes,153,-0.5092487335205078,0,0.9943318963050842,0
+"family 9, shuffled, no or yes, depth 5, chain",9,shuffled,before,no or yes,5,chain,no,153,-0.5939407348632812,0,0.9939621090888977,1
+"family 9, shuffled, no or yes, depth 6, chain",9,shuffled,before,no or yes,6,chain,yes,153,-0.6197433471679688,0,0.992952823638916,0
+"family 9, shuffled, no or yes, depth 0, placebo",9,shuffled,before,no or yes,0,placebo,yes,153,-0.5076580047607422,0,0.9940154552459717,0
+"family 9, shuffled, no or yes, depth 1, placebo",9,shuffled,before,no or yes,1,placebo,no,153,-0.4129924774169922,0,0.9941281080245972,1
+"family 9, shuffled, no or yes, depth 2, placebo",9,shuffled,before,no or yes,2,placebo,yes,153,-0.38118553161621094,0,0.993971049785614,0
+"family 9, shuffled, no or yes, depth 3, placebo",9,shuffled,before,no or yes,3,placebo,no,153,-0.44111061096191406,0,0.9934083819389343,1
+"family 9, shuffled, no or yes, depth 4, placebo",9,shuffled,before,no or yes,4,placebo,yes,153,-0.3127899169921875,0,0.9931572675704956,0
+"family 9, shuffled, no or yes, depth 5, placebo",9,shuffled,before,no or yes,5,placebo,no,153,-0.40817832946777344,0,0.9935277700424194,1
+"family 9, shuffled, no or yes, depth 0, remark",9,shuffled,before,no or yes,0,remark,yes,152,-0.3192119598388672,0,0.9926342964172363,0
+"family 9, shuffled, no or yes, depth 0, remark placebo",9,shuffled,before,no or yes,0,remark placebo,yes,152,-0.4012794494628906,0,0.9907745718955994,0
+"family 10, main first, yes or no, depth 0, chain",10,main first,after,yes or no,0,chain,yes,145,-0.46713829040527344,0,0.9840428233146667,0
+"family 10, main first, yes or no, depth 1, chain",10,main first,after,yes or no,1,chain,no,145,-0.38597869873046875,0,0.982305109500885,1
+"family 10, main first, yes or no, depth 2, chain",10,main first,after,yes or no,2,chain,yes,145,-0.11826896667480469,0,0.9780929088592529,0
+"family 10, main first, yes or no, depth 3, chain",10,main first,after,yes or no,3,chain,no,145,-0.16352081298828125,0,0.9771450161933899,1
+"family 10, main first, yes or no, depth 4, chain",10,main first,after,yes or no,4,chain,yes,145,-0.07599258422851562,0,0.9772986173629761,0
+"family 10, main first, yes or no, depth 5, chain",10,main first,after,yes or no,5,chain,no,145,-0.07803916931152344,0,0.9776253700256348,1
+"family 10, main first, yes or no, depth 6, chain",10,main first,after,yes or no,6,chain,yes,145,-0.243927001953125,0,0.9763491749763489,0
+"family 10, main first, yes or no, depth 0, placebo",10,main first,after,yes or no,0,placebo,yes,145,-0.7747802734375,0,0.9833402633666992,0
+"family 10, main first, yes or no, depth 1, placebo",10,main first,after,yes or no,1,placebo,no,145,-0.4430961608886719,0,0.9826759696006775,1
+"family 10, main first, yes or no, depth 2, placebo",10,main first,after,yes or no,2,placebo,yes,145,-0.20207786560058594,0,0.977242112159729,0
+"family 10, main first, yes or no, depth 3, placebo",10,main first,after,yes or no,3,placebo,no,145,-0.126068115234375,0,0.9784730076789856,1
+"family 10, main first, yes or no, depth 4, placebo",10,main first,after,yes or no,4,placebo,yes,145,-0.3276863098144531,0,0.976262092590332,0
+"family 10, main first, yes or no, depth 5, placebo",10,main first,after,yes or no,5,placebo,no,145,-0.2640094757080078,0,0.9808222651481628,1
+"family 10, main first, yes or no, depth 0, remark",10,main first,after,yes or no,0,remark,yes,146,-0.5649337768554688,0,0.9838043451309204,0
+"family 10, main first, yes or no, depth 0, remark placebo",10,main first,after,yes or no,0,remark placebo,yes,146,-0.2333660125732422,0,0.9827402830123901,0
+"family 10, main first, no or yes, depth 0, chain",10,main first,after,no or yes,0,chain,yes,145,-0.3830146789550781,0,0.9922260046005249,0
+"family 10, main first, no or yes, depth 1, chain",10,main first,after,no or yes,1,chain,no,145,-0.3313102722167969,0,0.9923290014266968,1
+"family 10, main first, no or yes, depth 2, chain",10,main first,after,no or yes,2,chain,yes,145,-0.08054924011230469,0,0.9899839758872986,0
+"family 10, main first, no or yes, depth 3, chain",10,main first,after,no or yes,3,chain,no,145,-0.14728927612304688,0,0.9895731210708618,1
+"family 10, main first, no or yes, depth 4, chain",10,main first,after,no or yes,4,chain,yes,145,-0.023572921752929688,0,0.9910921454429626,0
+"family 10, main first, no or yes, depth 5, chain",10,main first,after,no or yes,5,chain,no,145,-0.028341293334960938,0,0.9898769855499268,1
+"family 10, main first, no or yes, depth 6, chain",10,main first,after,no or yes,6,chain,yes,145,0.008195877075195312,1,0.9888607263565063,1
+"family 10, main first, no or yes, depth 0, placebo",10,main first,after,no or yes,0,placebo,yes,145,-0.6569194793701172,0,0.9936433434486389,0
+"family 10, main first, no or yes, depth 1, placebo",10,main first,after,no or yes,1,placebo,no,145,-0.36322593688964844,0,0.992002010345459,1
+"family 10, main first, no or yes, depth 2, placebo",10,main first,after,no or yes,2,placebo,yes,145,-0.18687057495117188,0,0.9898672103881836,0
+"family 10, main first, no or yes, depth 3, placebo",10,main first,after,no or yes,3,placebo,no,145,-0.11649513244628906,0,0.9897910356521606,1
+"family 10, main first, no or yes, depth 4, placebo",10,main first,after,no or yes,4,placebo,yes,145,-0.20942306518554688,0,0.9889468550682068,0
+"family 10, main first, no or yes, depth 5, placebo",10,main first,after,no or yes,5,placebo,no,145,-0.07048416137695312,0,0.990553081035614,1
+"family 10, main first, no or yes, depth 0, remark",10,main first,after,no or yes,0,remark,yes,146,-0.3397045135498047,0,0.9921836853027344,0
+"family 10, main first, no or yes, depth 0, remark placebo",10,main first,after,no or yes,0,remark placebo,yes,146,-0.1343994140625,0,0.9920960068702698,0
+"family 10, main last, yes or no, depth 0, chain",10,main last,before,yes or no,0,chain,yes,145,-0.7930316925048828,0,0.9847109317779541,0
+"family 10, main last, yes or no, depth 1, chain",10,main last,before,yes or no,1,chain,no,145,-1.0220394134521484,0,0.9883226156234741,1
+"family 10, main last, yes or no, depth 2, chain",10,main last,before,yes or no,2,chain,yes,145,-0.904754638671875,0,0.99003666639328,0
+"family 10, main last, yes or no, depth 3, chain",10,main last,before,yes or no,3,chain,no,145,-1.1022109985351562,0,0.9912046790122986,1
+"family 10, main last, yes or no, depth 4, chain",10,main last,before,yes or no,4,chain,yes,145,-0.7733516693115234,0,0.9912263751029968,0
+"family 10, main last, yes or no, depth 5, chain",10,main last,before,yes or no,5,chain,no,145,-0.4727134704589844,0,0.9927076101303101,1
+"family 10, main last, yes or no, depth 6, chain",10,main last,before,yes or no,6,chain,yes,145,-0.17552947998046875,0,0.9927718043327332,0
+"family 10, main last, yes or no, depth 0, placebo",10,main last,before,yes or no,0,placebo,yes,145,-0.7923393249511719,0,0.9816643595695496,0
+"family 10, main last, yes or no, depth 1, placebo",10,main last,before,yes or no,1,placebo,no,145,-0.7803516387939453,0,0.9888940453529358,1
+"family 10, main last, yes or no, depth 2, placebo",10,main last,before,yes or no,2,placebo,yes,145,-0.71612548828125,0,0.9871981143951416,0
+"family 10, main last, yes or no, depth 3, placebo",10,main last,before,yes or no,3,placebo,no,145,-0.8934192657470703,0,0.9887903928756714,1
+"family 10, main last, yes or no, depth 4, placebo",10,main last,before,yes or no,4,placebo,yes,145,-0.6214275360107422,0,0.9874452352523804,0
+"family 10, main last, yes or no, depth 5, placebo",10,main last,before,yes or no,5,placebo,no,145,-0.7599582672119141,0,0.9892673492431641,1
+"family 10, main last, yes or no, depth 0, remark",10,main last,before,yes or no,0,remark,yes,146,-0.9485816955566406,0,0.9838515520095825,0
+"family 10, main last, yes or no, depth 0, remark placebo",10,main last,before,yes or no,0,remark placebo,yes,146,-1.2148895263671875,0,0.979486346244812,0
+"family 10, main last, no or yes, depth 0, chain",10,main last,before,no or yes,0,chain,yes,145,-0.37909698486328125,0,0.992368221282959,0
+"family 10, main last, no or yes, depth 1, chain",10,main last,before,no or yes,1,chain,no,145,-0.7965278625488281,0,0.9946804046630859,1
+"family 10, main last, no or yes, depth 2, chain",10,main last,before,no or yes,2,chain,yes,145,-0.9835586547851562,0,0.9957244992256165,0
+"family 10, main last, no or yes, depth 3, chain",10,main last,before,no or yes,3,chain,no,145,-1.0644340515136719,0,0.9953454732894897,1
+"family 10, main last, no or yes, depth 4, chain",10,main last,before,no or yes,4,chain,yes,145,-1.062906265258789,0,0.9956727027893066,0
+"family 10, main last, no or yes, depth 5, chain",10,main last,before,no or yes,5,chain,no,145,-1.1904163360595703,0,0.9963870644569397,1
+"family 10, main last, no or yes, depth 6, chain",10,main last,before,no or yes,6,chain,yes,145,-0.8258914947509766,0,0.9964569807052612,0
+"family 10, main last, no or yes, depth 0, placebo",10,main last,before,no or yes,0,placebo,yes,145,-0.46508026123046875,0,0.9928531646728516,0
+"family 10, main last, no or yes, depth 1, placebo",10,main last,before,no or yes,1,placebo,no,145,-0.7448158264160156,0,0.9953370094299316,1
+"family 10, main last, no or yes, depth 2, placebo",10,main last,before,no or yes,2,placebo,yes,145,-0.9130668640136719,0,0.9940370917320251,0
+"family 10, main last, no or yes, depth 3, placebo",10,main last,before,no or yes,3,placebo,no,145,-1.0996513366699219,0,0.9948892593383789,1
+"family 10, main last, no or yes, depth 4, placebo",10,main last,before,no or yes,4,placebo,yes,145,-0.9779148101806641,0,0.995080828666687,0
+"family 10, main last, no or yes, depth 5, placebo",10,main last,before,no or yes,5,placebo,no,145,-1.1395931243896484,0,0.9954841136932373,1
+"family 10, main last, no or yes, depth 0, remark",10,main last,before,no or yes,0,remark,yes,146,-0.7556343078613281,0,0.9920696020126343,0
+"family 10, main last, no or yes, depth 0, remark placebo",10,main last,before,no or yes,0,remark placebo,yes,146,-0.9278373718261719,0,0.9905014038085938,0
+"family 10, shuffled, yes or no, depth 0, chain",10,shuffled,after,yes or no,0,chain,yes,145,-0.7055759429931641,0,0.9860559701919556,0
+"family 10, shuffled, yes or no, depth 1, chain",10,shuffled,after,yes or no,1,chain,no,145,-0.9066791534423828,0,0.9839794635772705,1
+"family 10, shuffled, yes or no, depth 2, chain",10,shuffled,after,yes or no,2,chain,yes,145,-1.1902084350585938,0,0.9804974794387817,0
+"family 10, shuffled, yes or no, depth 3, chain",10,shuffled,after,yes or no,3,chain,no,145,-0.9732685089111328,0,0.9838756322860718,1
+"family 10, shuffled, yes or no, depth 4, chain",10,shuffled,after,yes or no,4,chain,yes,145,-0.8525638580322266,0,0.9843127131462097,0
+"family 10, shuffled, yes or no, depth 5, chain",10,shuffled,after,yes or no,5,chain,no,145,-0.9087085723876953,0,0.9859000444412231,1
+"family 10, shuffled, yes or no, depth 6, chain",10,shuffled,after,yes or no,6,chain,yes,145,-0.7737159729003906,0,0.9848430752754211,0
+"family 10, shuffled, yes or no, depth 0, placebo",10,shuffled,after,yes or no,0,placebo,yes,145,-0.5708084106445312,0,0.9841712713241577,0
+"family 10, shuffled, yes or no, depth 1, placebo",10,shuffled,after,yes or no,1,placebo,no,145,-0.9217014312744141,0,0.9823296070098877,1
+"family 10, shuffled, yes or no, depth 2, placebo",10,shuffled,after,yes or no,2,placebo,yes,145,-0.8178882598876953,0,0.9841200709342957,0
+"family 10, shuffled, yes or no, depth 3, placebo",10,shuffled,after,yes or no,3,placebo,no,145,-0.9188232421875,0,0.9827696681022644,1
+"family 10, shuffled, yes or no, depth 4, placebo",10,shuffled,after,yes or no,4,placebo,yes,145,-0.9131546020507812,0,0.9869261384010315,0
+"family 10, shuffled, yes or no, depth 5, placebo",10,shuffled,after,yes or no,5,placebo,no,145,-0.8659095764160156,0,0.9848155379295349,1
+"family 10, shuffled, yes or no, depth 0, remark",10,shuffled,after,yes or no,0,remark,yes,146,-0.8785305023193359,0,0.9778525233268738,0
+"family 10, shuffled, yes or no, depth 0, remark placebo",10,shuffled,after,yes or no,0,remark placebo,yes,146,-0.8071842193603516,0,0.9781835079193115,0
+"family 10, shuffled, no or yes, depth 0, chain",10,shuffled,after,no or yes,0,chain,yes,145,-0.15903472900390625,0,0.9930891394615173,0
+"family 10, shuffled, no or yes, depth 1, chain",10,shuffled,after,no or yes,1,chain,no,145,-0.43567657470703125,0,0.9918537735939026,1
+"family 10, shuffled, no or yes, depth 2, chain",10,shuffled,after,no or yes,2,chain,yes,145,-0.7125263214111328,0,0.991828978061676,0
+"family 10, shuffled, no or yes, depth 3, chain",10,shuffled,after,no or yes,3,chain,no,145,-0.7623615264892578,0,0.9926734566688538,1
+"family 10, shuffled, no or yes, depth 4, chain",10,shuffled,after,no or yes,4,chain,yes,145,-0.6749229431152344,0,0.9939498901367188,0
+"family 10, shuffled, no or yes, depth 5, chain",10,shuffled,after,no or yes,5,chain,no,145,-0.7209014892578125,0,0.9945398569107056,1
+"family 10, shuffled, no or yes, depth 6, chain",10,shuffled,after,no or yes,6,chain,yes,145,-0.5892791748046875,0,0.9948117136955261,0
+"family 10, shuffled, no or yes, depth 0, placebo",10,shuffled,after,no or yes,0,placebo,yes,145,-0.15769386291503906,0,0.9920751452445984,0
+"family 10, shuffled, no or yes, depth 1, placebo",10,shuffled,after,no or yes,1,placebo,no,145,-0.5531330108642578,0,0.9923913478851318,1
+"family 10, shuffled, no or yes, depth 2, placebo",10,shuffled,after,no or yes,2,placebo,yes,145,-0.5887889862060547,0,0.9936569333076477,0
+"family 10, shuffled, no or yes, depth 3, placebo",10,shuffled,after,no or yes,3,placebo,no,145,-0.7857952117919922,0,0.9928370118141174,1
+"family 10, shuffled, no or yes, depth 4, placebo",10,shuffled,after,no or yes,4,placebo,yes,145,-0.7150001525878906,0,0.9946491122245789,0
+"family 10, shuffled, no or yes, depth 5, placebo",10,shuffled,after,no or yes,5,placebo,no,145,-0.6788768768310547,0,0.9937183260917664,1
+"family 10, shuffled, no or yes, depth 0, remark",10,shuffled,after,no or yes,0,remark,yes,146,-0.4403076171875,0,0.989478349685669,0
+"family 10, shuffled, no or yes, depth 0, remark placebo",10,shuffled,after,no or yes,0,remark placebo,yes,146,-0.3256416320800781,0,0.9897652268409729,0
+"family 11, main first, yes or no, depth 0, chain",11,main first,after,yes or no,0,chain,yes,135,-0.33989524841308594,0,0.98797208070755,0
+"family 11, main first, yes or no, depth 1, chain",11,main first,after,yes or no,1,chain,no,135,-0.7137069702148438,0,0.9873807430267334,1
+"family 11, main first, yes or no, depth 2, chain",11,main first,after,yes or no,2,chain,yes,135,-0.6989727020263672,0,0.9844571948051453,0
+"family 11, main first, yes or no, depth 3, chain",11,main first,after,yes or no,3,chain,no,135,-0.6231460571289062,0,0.9839276075363159,1
+"family 11, main first, yes or no, depth 4, chain",11,main first,after,yes or no,4,chain,yes,135,-0.7324886322021484,0,0.9818515777587891,0
+"family 11, main first, yes or no, depth 5, chain",11,main first,after,yes or no,5,chain,no,135,-0.8237991333007812,0,0.9833225011825562,1
+"family 11, main first, yes or no, depth 6, chain",11,main first,after,yes or no,6,chain,yes,135,-0.7948322296142578,0,0.9841868877410889,0
+"family 11, main first, yes or no, depth 0, placebo",11,main first,after,yes or no,0,placebo,yes,135,-0.5246429443359375,0,0.9887398481369019,0
+"family 11, main first, yes or no, depth 1, placebo",11,main first,after,yes or no,1,placebo,no,135,-0.7156982421875,0,0.9876417517662048,1
+"family 11, main first, yes or no, depth 2, placebo",11,main first,after,yes or no,2,placebo,yes,135,-0.6553630828857422,0,0.9824202656745911,0
+"family 11, main first, yes or no, depth 3, placebo",11,main first,after,yes or no,3,placebo,no,135,-0.6873741149902344,0,0.9821389317512512,1
+"family 11, main first, yes or no, depth 4, placebo",11,main first,after,yes or no,4,placebo,yes,135,-0.8510036468505859,0,0.9819206595420837,0
+"family 11, main first, yes or no, depth 5, placebo",11,main first,after,yes or no,5,placebo,no,135,-0.8180427551269531,0,0.9823668599128723,1
+"family 11, main first, yes or no, depth 0, remark",11,main first,after,yes or no,0,remark,yes,137,-0.6641044616699219,0,0.9842263460159302,0
+"family 11, main first, yes or no, depth 0, remark placebo",11,main first,after,yes or no,0,remark placebo,yes,137,-0.261566162109375,0,0.9859727025032043,0
+"family 11, main first, no or yes, depth 0, chain",11,main first,after,no or yes,0,chain,yes,135,-0.37683868408203125,0,0.9932334423065186,0
+"family 11, main first, no or yes, depth 1, chain",11,main first,after,no or yes,1,chain,no,135,-0.7048282623291016,0,0.9927881956100464,1
+"family 11, main first, no or yes, depth 2, chain",11,main first,after,no or yes,2,chain,yes,135,-0.6256389617919922,0,0.9916980862617493,0
+"family 11, main first, no or yes, depth 3, chain",11,main first,after,no or yes,3,chain,no,135,-0.6284828186035156,0,0.9907050728797913,1
+"family 11, main first, no or yes, depth 4, chain",11,main first,after,no or yes,4,chain,yes,135,-0.7481880187988281,0,0.9910624623298645,0
+"family 11, main first, no or yes, depth 5, chain",11,main first,after,no or yes,5,chain,no,135,-0.6833572387695312,0,0.9915592670440674,1
+"family 11, main first, no or yes, depth 6, chain",11,main first,after,no or yes,6,chain,yes,135,-0.751373291015625,0,0.9914038181304932,0
+"family 11, main first, no or yes, depth 0, placebo",11,main first,after,no or yes,0,placebo,yes,135,-0.8021392822265625,0,0.9941309690475464,0
+"family 11, main first, no or yes, depth 1, placebo",11,main first,after,no or yes,1,placebo,no,135,-0.8889369964599609,0,0.9926955699920654,1
+"family 11, main first, no or yes, depth 2, placebo",11,main first,after,no or yes,2,placebo,yes,135,-0.8001346588134766,0,0.9915319085121155,0
+"family 11, main first, no or yes, depth 3, placebo",11,main first,after,no or yes,3,placebo,no,135,-0.8540287017822266,0,0.9905696511268616,1
+"family 11, main first, no or yes, depth 4, placebo",11,main first,after,no or yes,4,placebo,yes,135,-0.9570217132568359,0,0.9907485842704773,0
+"family 11, main first, no or yes, depth 5, placebo",11,main first,after,no or yes,5,placebo,no,135,-0.8396682739257812,0,0.9910291433334351,1
+"family 11, main first, no or yes, depth 0, remark",11,main first,after,no or yes,0,remark,yes,137,-0.40606689453125,0,0.9915831089019775,0
+"family 11, main first, no or yes, depth 0, remark placebo",11,main first,after,no or yes,0,remark placebo,yes,137,-0.51934814453125,0,0.9932155013084412,0
+"family 11, main last, yes or no, depth 0, chain",11,main last,before,yes or no,0,chain,yes,135,-0.4186973571777344,0,0.982401967048645,0
+"family 11, main last, yes or no, depth 1, chain",11,main last,before,yes or no,1,chain,no,135,-0.5977287292480469,0,0.9851011633872986,1
+"family 11, main last, yes or no, depth 2, chain",11,main last,before,yes or no,2,chain,yes,135,-0.5504360198974609,0,0.9850441217422485,0
+"family 11, main last, yes or no, depth 3, chain",11,main last,before,yes or no,3,chain,no,135,-0.44515419006347656,0,0.9856785535812378,1
+"family 11, main last, yes or no, depth 4, chain",11,main last,before,yes or no,4,chain,yes,135,-0.41489410400390625,0,0.9858649969100952,0
+"family 11, main last, yes or no, depth 5, chain",11,main last,before,yes or no,5,chain,no,135,-0.4117164611816406,0,0.9864422082901001,1
+"family 11, main last, yes or no, depth 6, chain",11,main last,before,yes or no,6,chain,yes,135,-0.45465850830078125,0,0.9886022210121155,0
+"family 11, main last, yes or no, depth 0, placebo",11,main last,before,yes or no,0,placebo,yes,135,-0.4862041473388672,0,0.9812166094779968,0
+"family 11, main last, yes or no, depth 1, placebo",11,main last,before,yes or no,1,placebo,no,135,-0.6663608551025391,0,0.9837650656700134,1
+"family 11, main last, yes or no, depth 2, placebo",11,main last,before,yes or no,2,placebo,yes,135,-0.6836433410644531,0,0.9831074476242065,0
+"family 11, main last, yes or no, depth 3, placebo",11,main last,before,yes or no,3,placebo,no,135,-0.5312747955322266,0,0.9862451553344727,1
+"family 11, main last, yes or no, depth 4, placebo",11,main last,before,yes or no,4,placebo,yes,135,-0.5758552551269531,0,0.9844253659248352,0
+"family 11, main last, yes or no, depth 5, placebo",11,main last,before,yes or no,5,placebo,no,135,-0.5612316131591797,0,0.982966423034668,1
+"family 11, main last, yes or no, depth 0, remark",11,main last,before,yes or no,0,remark,yes,137,-0.7153072357177734,0,0.9788116216659546,0
+"family 11, main last, yes or no, depth 0, remark placebo",11,main last,before,yes or no,0,remark placebo,yes,137,-0.6078109741210938,0,0.9785542488098145,0
+"family 11, main last, no or yes, depth 0, chain",11,main last,before,no or yes,0,chain,yes,135,0.027683258056640625,1,0.9879239201545715,1
+"family 11, main last, no or yes, depth 1, chain",11,main last,before,no or yes,1,chain,no,135,-0.4075794219970703,0,0.9906690120697021,1
+"family 11, main last, no or yes, depth 2, chain",11,main last,before,no or yes,2,chain,yes,135,-0.46843910217285156,0,0.9914220571517944,0
+"family 11, main last, no or yes, depth 3, chain",11,main last,before,no or yes,3,chain,no,135,-0.414215087890625,0,0.9919654130935669,1
+"family 11, main last, no or yes, depth 4, chain",11,main last,before,no or yes,4,chain,yes,135,-0.4999237060546875,0,0.9927698969841003,0
+"family 11, main last, no or yes, depth 5, chain",11,main last,before,no or yes,5,chain,no,135,-0.5522308349609375,0,0.9928954839706421,1
+"family 11, main last, no or yes, depth 6, chain",11,main last,before,no or yes,6,chain,yes,135,-0.5988674163818359,0,0.9935510754585266,0
+"family 11, main last, no or yes, depth 0, placebo",11,main last,before,no or yes,0,placebo,yes,135,-0.12513351440429688,0,0.9900525808334351,0
+"family 11, main last, no or yes, depth 1, placebo",11,main last,before,no or yes,1,placebo,no,135,-0.4429664611816406,0,0.9909951090812683,1
+"family 11, main last, no or yes, depth 2, placebo",11,main last,before,no or yes,2,placebo,yes,135,-0.6221961975097656,0,0.990145206451416,0
+"family 11, main last, no or yes, depth 3, placebo",11,main last,before,no or yes,3,placebo,no,135,-0.5127067565917969,0,0.9927033185958862,1
+"family 11, main last, no or yes, depth 4, placebo",11,main last,before,no or yes,4,placebo,yes,135,-0.5113029479980469,0,0.9924347996711731,0
+"family 11, main last, no or yes, depth 5, placebo",11,main last,before,no or yes,5,placebo,no,135,-0.6393241882324219,0,0.9915407299995422,1
+"family 11, main last, no or yes, depth 0, remark",11,main last,before,no or yes,0,remark,yes,137,-0.5575981140136719,0,0.9877288937568665,0
+"family 11, main last, no or yes, depth 0, remark placebo",11,main last,before,no or yes,0,remark placebo,yes,137,-0.24529075622558594,0,0.9866375923156738,0
+"family 11, shuffled, yes or no, depth 0, chain",11,shuffled,after,yes or no,0,chain,yes,135,0.026660919189453125,1,0.9807817935943604,1
+"family 11, shuffled, yes or no, depth 1, chain",11,shuffled,after,yes or no,1,chain,no,135,-0.6839141845703125,0,0.970497190952301,1
+"family 11, shuffled, yes or no, depth 2, chain",11,shuffled,after,yes or no,2,chain,yes,135,-0.6393032073974609,0,0.9741227626800537,0
+"family 11, shuffled, yes or no, depth 3, chain",11,shuffled,after,yes or no,3,chain,no,135,-0.6288948059082031,0,0.9731911420822144,1
+"family 11, shuffled, yes or no, depth 4, chain",11,shuffled,after,yes or no,4,chain,yes,135,-0.6304874420166016,0,0.9773329496383667,0
+"family 11, shuffled, yes or no, depth 5, chain",11,shuffled,after,yes or no,5,chain,no,135,-0.5912609100341797,0,0.9700807332992554,1
+"family 11, shuffled, yes or no, depth 6, chain",11,shuffled,after,yes or no,6,chain,yes,135,-0.567138671875,0,0.9684957265853882,0
+"family 11, shuffled, yes or no, depth 0, placebo",11,shuffled,after,yes or no,0,placebo,yes,135,-0.2194976806640625,0,0.9742282629013062,0
+"family 11, shuffled, yes or no, depth 1, placebo",11,shuffled,after,yes or no,1,placebo,no,135,-0.663299560546875,0,0.9692665934562683,1
+"family 11, shuffled, yes or no, depth 2, placebo",11,shuffled,after,yes or no,2,placebo,yes,135,-0.5668373107910156,0,0.9676861763000488,0
+"family 11, shuffled, yes or no, depth 3, placebo",11,shuffled,after,yes or no,3,placebo,no,135,-0.5700473785400391,0,0.9772529602050781,1
+"family 11, shuffled, yes or no, depth 4, placebo",11,shuffled,after,yes or no,4,placebo,yes,135,-0.5720710754394531,0,0.9784220457077026,0
+"family 11, shuffled, yes or no, depth 5, placebo",11,shuffled,after,yes or no,5,placebo,no,135,-0.7010135650634766,0,0.9696146249771118,1
+"family 11, shuffled, yes or no, depth 0, remark",11,shuffled,after,yes or no,0,remark,yes,137,-0.16852378845214844,0,0.9749266505241394,0
+"family 11, shuffled, yes or no, depth 0, remark placebo",11,shuffled,after,yes or no,0,remark placebo,yes,137,-0.021699905395507812,0,0.975111722946167,0
+"family 11, shuffled, no or yes, depth 0, chain",11,shuffled,after,no or yes,0,chain,yes,135,0.2009449005126953,1,0.9872182011604309,1
+"family 11, shuffled, no or yes, depth 1, chain",11,shuffled,after,no or yes,1,chain,no,135,-0.3875579833984375,0,0.9847497940063477,1
+"family 11, shuffled, no or yes, depth 2, chain",11,shuffled,after,no or yes,2,chain,yes,135,-0.3699913024902344,0,0.986626386642456,0
+"family 11, shuffled, no or yes, depth 3, chain",11,shuffled,after,no or yes,3,chain,no,135,-0.4373435974121094,0,0.9871060252189636,1
+"family 11, shuffled, no or yes, depth 4, chain",11,shuffled,after,no or yes,4,chain,yes,135,-0.4998207092285156,0,0.9874761700630188,0
+"family 11, shuffled, no or yes, depth 5, chain",11,shuffled,after,no or yes,5,chain,no,135,-0.5217418670654297,0,0.9850886464118958,1
+"family 11, shuffled, no or yes, depth 6, chain",11,shuffled,after,no or yes,6,chain,yes,135,-0.411834716796875,0,0.9834296703338623,0
+"family 11, shuffled, no or yes, depth 0, placebo",11,shuffled,after,no or yes,0,placebo,yes,135,0.14564132690429688,1,0.9857560992240906,1
+"family 11, shuffled, no or yes, depth 1, placebo",11,shuffled,after,no or yes,1,placebo,no,135,-0.34876060485839844,0,0.9853647351264954,1
+"family 11, shuffled, no or yes, depth 2, placebo",11,shuffled,after,no or yes,2,placebo,yes,135,-0.256927490234375,0,0.9826387763023376,0
+"family 11, shuffled, no or yes, depth 3, placebo",11,shuffled,after,no or yes,3,placebo,no,135,-0.4591541290283203,0,0.9857622385025024,1
+"family 11, shuffled, no or yes, depth 4, placebo",11,shuffled,after,no or yes,4,placebo,yes,135,-0.5346050262451172,0,0.9875683784484863,0
+"family 11, shuffled, no or yes, depth 5, placebo",11,shuffled,after,no or yes,5,placebo,no,135,-0.5664615631103516,0,0.984782338142395,1
+"family 11, shuffled, no or yes, depth 0, remark",11,shuffled,after,no or yes,0,remark,yes,137,0.029920578002929688,1,0.9856038689613342,1
+"family 11, shuffled, no or yes, depth 0, remark placebo",11,shuffled,after,no or yes,0,remark placebo,yes,137,0.2196044921875,1,0.9868861436843872,1

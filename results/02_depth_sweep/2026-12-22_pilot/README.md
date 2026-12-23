@@ -2,6 +2,8 @@
 
 `Qwen/Qwen3.5-4B` on a Colab L4, 12 families (936 prompts), code at commit `519f247`. A pilot checks that everything works. With 12 families, everything below is a lead and not a result.
 
+> **Update, 23 December:** the [repeated pilot](../2026-12-23_pilot_with_control/README.md) has a control that was missing here. About two thirds of the main lead (in bold below) turned out to be a reaction to the main witness's name.
+
 **It works.** Every prompt was read, both lenses loaded, and "yes" or "no" gets 99% of the probability at the answer position. The run took about 5 minutes.
 
 ## Leads

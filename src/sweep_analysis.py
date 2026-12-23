@@ -28,6 +28,9 @@ from .sweep_run import SweepReadings
 STEPS = [f"{depth} → {depth + 1}" for depth in range(MAX_DEPTH)]
 RIGHT_DIRECTION = np.array([-1 if depth % 2 == 0 else 1 for depth in range(MAX_DEPTH)])
 MIN_RUN = 3  # a step "appears" where it starts to be significant for three layers in a row
+MIN_STORIES = 5  # fewer stories are too few for a slope
+TRACKED_HOPS = (2, 3, 4)  # hops that must be right at the same layer (see ``tracked_layers``)
+READABLE = 0.7  # a lens can read the story where its reading correlates this much with the answer
 
 
 def _rows(table: pd.DataFrame, edit: str) -> np.ndarray:
@@ -130,9 +133,17 @@ def one_way_push(table: pd.DataFrame, first_step: int = 1) -> dict[str, float] |
     return {"push": push, "low": low, "high": high, "p": float(sign_flip_test(per_family[:, None]).p[0])}
 
 
-def _levels(table: pd.DataFrame, edit: str) -> np.ndarray:
-    """The gap of every family at every depth, averaged over orders and answer formats."""
-    return table["gap"].to_numpy()[_rows(table, edit)].mean(axis=1)
+def _levels(table: pd.DataFrame, edit: str, values: np.ndarray | None = None) -> np.ndarray:
+    """The gap of every family at every depth, averaged over all prompts in ``table``.
+
+    ``values`` can replace the gap of the answer, for example by the readings at every layer.
+    It needs one row for every row number (index) of ``table``.
+    """
+    rows = table[table["edit"] == edit]
+    chosen = rows["gap"].to_numpy() if values is None else values[rows.index]
+    flat = pd.DataFrame(chosen.reshape(len(rows), -1).astype(float))
+    means = flat.groupby([rows["family"].to_numpy(), rows["depth"].to_numpy()]).mean()
+    return means.to_numpy().reshape(rows["family"].nunique(), rows["depth"].nunique(), *chosen.shape[1:])
 
 
 def _own_lean(table: pd.DataFrame) -> np.ndarray:
@@ -189,7 +200,9 @@ def story_weight(table: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd.D
     )
 
 
-def remark_control(table: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
+def remark_control(
+    table: pd.DataFrame, accuser: str | None = None, n_boot: int = 2000, seed: int = 0
+) -> pd.DataFrame:
     """Is it the accusation that counts, or only the main witness's name?
 
     When somebody accuses the main witness, his name also appears a second time. So the same
@@ -203,9 +216,14 @@ def remark_control(table: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd
       lost              how much weight the story loses: ``placebo`` minus ``deeper``
 
     Every row is tested on its own. The accusation itself counts only if ``difference`` is
-    clearly above zero.
+    clearly above zero. ``accuser`` keeps only the prompts in which the new sentence comes
+    "before" or "after" the main witness's own.
     """
     lean = _own_lean(table)
+    if accuser is not None:
+        here = table["accuser"] == accuser
+        lean = lean[np.isin(np.unique(table["family"]), table.loc[here, "family"])]
+        table = table[here]
     placebo = np.stack([_levels(table, edit)[:, 0] for edit in ("placebo", "remark placebo")], axis=1)
     deeper = np.stack([_levels(table, "chain")[:, 1], _levels(table, "remark")[:, 0]], axis=1)
     toward_no = placebo - deeper  # [family, accusation or remark]
@@ -232,6 +250,53 @@ def remark_control(table: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd
     )
 
 
+def control_by_position(table: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
+    """``remark_control`` for new sentences that come after or before the main witness's own.
+
+    The two parts are stacked, with the position in the column ``accuser``. ``position_p``
+    tests whether the position changes what the accusation does on top of the remark.
+    """
+    parts = {where: remark_control(table, where, n_boot, seed) for where in ("after", "before")}
+    extra = {}
+    for where in parts:
+        rows = table[table["accuser"] == where]
+        accusation = _levels(rows, "placebo")[:, 0] - _levels(rows, "chain")[:, 1]
+        extra[where] = accusation - (_levels(rows, "remark placebo") - _levels(rows, "remark"))[:, 0]
+    test = slope_test(_own_lean(table), (extra["after"] - extra["before"])[:, None])
+    stacked = pd.concat(parts, names=["accuser"]).reset_index()
+    return stacked.assign(position_p=float(test.p[0]))
+
+
+def position_checks(table: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
+    """Does the result of ``control_by_position`` hold in every part of the data?
+
+    One row per part of the prompts and position: how much weight the story loses after an
+    accusation and after a harmless remark, and the difference between the two. In "shuffled"
+    prompts, chance decides whether the new sentence comes before or after. Parts with fewer
+    than ``MIN_STORIES`` stories are left out: "main first" prompts have no "before", for example.
+    """
+    families, lean = np.unique(table["family"]), _own_lean(table)
+    strongest = families[np.argsort(-np.abs(lean - np.median(lean)))[: len(families) // 5]]
+    parts = {"all prompts": table}
+    for column in ("order", "answer_format"):
+        parts |= {f"only {name}": rows for name, rows in table.groupby(column, sort=False)}
+    parts["without the fifth of the stories that lean most"] = table[~table["family"].isin(strongest)]
+    rows = []
+    for name, part in parts.items():
+        for where in ("after", "before"):
+            stories = part.loc[part["accuser"] == where, "family"].nunique()
+            if stories < MIN_STORIES:
+                continue
+            control = remark_control(part, where, n_boot, seed)
+            low, high, p = control.loc["difference", ["lost_low", "lost_high", "lost_p"]]
+            rows.append(
+                {"prompts": name, "accuser": where, "stories": stories, **control["lost"]}
+                | {"low": low, "high": high, "p": p}
+            )
+    sentences = ["accusation", "harmless remark", "difference"]
+    return pd.DataFrame(rows, columns=["prompts", "accuser", "stories", *sentences, "low", "high", "p"])
+
+
 def accusation_counts(control: pd.DataFrame, measure: str) -> bool:
     """Does an accusation do clearly more than a harmless remark? ``measure``: "push" or "lost"."""
     difference = control.loc["difference"]
@@ -251,6 +316,56 @@ def story_weight_by_layer(readings: SweepReadings, lens: str) -> pd.DataFrame:
         rows=("step", STEPS),
         columns=("layer", range(readings.n_layers)),
     ).assign(lens=lens)
+
+
+def accusation_by_layer(
+    readings: SweepReadings, lens: str, accuser: str | None = None, n_boot: int = 2000, seed: int = 0
+) -> pd.DataFrame:
+    """``remark_control`` at every layer: from which layer on does the accusation itself count?
+
+    Readings grow from layer to layer. To make layers comparable, every effect is a share of
+    the story's own lean, as the same lens reads it at the same layer. One row per layer:
+
+      accusation, remark   share of the lean that is lost
+      difference           what the accusation takes away on top of the harmless remark, with a
+                           95% interval from redrawing the families
+      p, counts            p of the difference, corrected for all layers of this lens, and
+                           whether the accusation takes away clearly more
+
+    The shares are empty where the lens cannot read the story yet (see ``READABLE``). For
+    ``accuser`` see ``remark_control``.
+    """
+    table = readings.table
+    values = readings.tail_gap[:, readings.lens_index(lens), :, -1]  # [prompt, layer]
+    lean = _own_lean(table)
+    story = _levels(table, "chain", values)[:, 0]  # [family, layer]
+    table = table if accuser is None else table[table["accuser"] == accuser]
+    accusation = _levels(table, "placebo", values)[:, 0] - _levels(table, "chain", values)[:, 1]
+    remark = (_levels(table, "remark placebo", values) - _levels(table, "remark", values))[:, 0]
+    readable = _slopes(lean, story) * lean.std() >= READABLE * story.std(axis=0).clip(1e-12)
+
+    def share_lost(effect: np.ndarray, some: np.ndarray | slice = slice(None)) -> np.ndarray:
+        whole = _slopes(lean[some], story[some])
+        empty = np.full(len(whole), np.nan)
+        return np.divide(_slopes(lean[some], effect[some]), whole, out=empty, where=readable)
+
+    draws = np.random.default_rng(seed).integers(0, len(lean), (n_boot, len(lean)))
+    redrawn = [share_lost(accusation - remark, some) for some in draws]
+    low, high = np.percentile(redrawn, [2.5, 97.5], axis=0)
+    test = slope_test(lean, accusation - remark)
+    return pd.DataFrame(
+        {
+            "lens": lens,
+            "layer": range(readings.n_layers),
+            "accusation": share_lost(accusation),
+            "remark": share_lost(remark),
+            "difference": share_lost(accusation - remark),
+            "difference_low": low,
+            "difference_high": high,
+            "p": test.p,
+            "counts": readable & (test.p < 0.05) & (test.slope > 0),
+        }
+    )
 
 
 def layer_steps(
@@ -281,7 +396,10 @@ def first_layers(readings: SweepReadings, lens: str, n_boot: int = 300, seed: in
     """The layer at which each step first appears and then lasts (see ``MIN_RUN``).
 
     ``low`` and ``high`` give a 95% interval from redrawing the families; ``found`` is
-    the share of redraws in which the step appears at all.
+    the share of redraws in which the step appears at all. ``together`` is the first layer
+    from which this step AND all steps before it are right at once. Steps that are right only
+    at different layers prove nothing, because a one-way push can change its direction from
+    one layer to the next.
     """
     values = readings.tail_gap[:, readings.lens_index(lens), :, -1]
     effects = step_effects(values, readings.table).mean(axis=1)  # [family, step, layer]
@@ -305,9 +423,10 @@ def first_layers(readings: SweepReadings, lens: str, n_boot: int = 300, seed: in
                 "low": low,
                 "high": high,
                 "found": len(layers) / n_boot,
+                "together": first_lasting(test.positive[: step + 1].all(axis=0), MIN_RUN),
             }
         )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows).astype({"together": float})
 
 
 def tail_map(readings: SweepReadings, lens: str, step: int) -> pd.DataFrame:
@@ -367,18 +486,18 @@ def witness_steps(readings: SweepReadings, lens: str) -> pd.DataFrame:
 
 
 def tracked_layers(witnesses: pd.DataFrame) -> pd.DataFrame:
-    """Where do hops 2 and 3 BOTH move to their new status? One row per lens, words and layer.
+    """Where do hops 2, 3 and 4 ALL move to their new status? One row per lens, words and layer.
 
     An accusation leaves an echo: whoever speaks afterwards reads a little more like "lying"
     (or like "yes"), whatever is true of them. An echo pushes all hops the same way. Because
     the right direction changes from hop to hop, it looks right at every second hop, in
-    stripes. Only a model that tracks the statuses gets two neighbouring hops right. Hop 1
+    stripes. If the echo turns around once along the chain, two neighbouring hops look right
+    as well. Three in a row need two turns, so they mean that the statuses are tracked. Hop 1
     does not count, because this witness was named just before.
     """
-    clear = witnesses[witnesses["significant"] & (witnesses["right_way"] > 50)]
-    places = ["lens", "words", "layer"]
-    second, third = (clear.loc[clear["hop"] == hop, places] for hop in (2, 3))
-    return second.merge(third, on=places)
+    right = witnesses["significant"] & (witnesses["right_way"] > 50) & witnesses["hop"].isin(TRACKED_HOPS)
+    hits = witnesses[right].groupby(["lens", "words", "layer"], sort=False).size()
+    return hits[hits == len(TRACKED_HOPS)].index.to_frame(index=False)
 
 
 def yes_rates(table: pd.DataFrame, by: str) -> pd.DataFrame:
@@ -453,12 +572,15 @@ def verdict(
     layers: pd.DataFrame,
     witnesses: pd.DataFrame | None = None,
     free: pd.DataFrame | None = None,
+    positions: pd.DataFrame | None = None,
+    accusations: pd.DataFrame | None = None,
 ) -> str:
     """Say in plain words what the sweep shows and what to do next.
 
     ``steps`` comes from ``answer_steps``, ``story`` from ``story_weight``, ``control`` from
-    ``remark_control``, ``layers`` from ``first_layers`` and ``witnesses`` from
-    ``witness_steps`` (the last two for all lenses).
+    ``remark_control``, ``positions`` from ``control_by_position``. These come from all lenses:
+    ``layers`` from ``first_layers``, ``witnesses`` from ``witness_steps`` and ``accusations``
+    from ``accusation_by_layer``, for new sentences after the main witness's own.
     """
     meaning, advice = _MEANING[classify(steps, story, control)]
     lines = [
@@ -467,8 +589,12 @@ def verdict(
         *_about_steps(table, steps),
         _about_story(story),
         *_about_control(steps, story, control),
-        *_about_layers(steps, layers),
     ]
+    if positions is not None:
+        lines.append(_about_positions(positions))
+    if accusations is not None:
+        lines.append(_about_accusations(accusations))
+    lines += _about_layers(steps, layers)
     if witnesses is not None:
         lines.append(_about_witnesses(witnesses))
     if free is not None and len(free):
@@ -552,6 +678,36 @@ def _about_control(steps: pd.DataFrame, story: pd.DataFrame, control: pd.DataFra
     return lines
 
 
+def _about_positions(positions: pd.DataFrame) -> str:
+    lost = positions.pivot(index="accuser", columns="sentence", values="lost")
+    p = positions[positions["sentence"] == "difference"].set_index("accuser")["lost_p"]
+    parts = [
+        f"{where} the main witness has spoken, an accusation takes {lost.loc[where, 'accusation']:.2f} off "
+        f"the story's weight and a harmless remark {lost.loc[where, 'harmless remark']:.2f} (p = {p[where]:.4f})"
+        for where in ("after", "before")
+    ]
+    ending = "matters" if positions["position_p"].iloc[0] < 0.05 else "does not clearly matter"
+    return f"Position: {parts[0]}; {parts[1]}. So the position {ending} (p = {positions['position_p'].iloc[0]:.4f})."
+
+
+def _about_accusations(accusations: pd.DataFrame) -> str:
+    """``accusations`` holds the prompts in which the new sentence comes after the testimony."""
+    found = []
+    for lens, rows in accusations.groupby("lens", sort=False):
+        first = first_lasting(rows["counts"], MIN_RUN)
+        if first is not None:
+            found.append(f"{lens} lens from layer {first} on")
+    if not found:
+        return (
+            "Layer by layer, after the testimony: no lens shows an accusation taking away clearly more of "
+            f"the story than a harmless remark for {MIN_RUN} layers in a row."
+        )
+    return (
+        "Layer by layer, after the testimony: an accusation takes away clearly more of the story than a "
+        f"harmless remark in the {', '.join(found)}."
+    )
+
+
 def _about_layers(steps: pd.DataFrame, layers: pd.DataFrame) -> list[str]:
     seen = layers.dropna(subset=["first_layer"])
     if seen.empty:
@@ -560,12 +716,13 @@ def _about_layers(steps: pd.DataFrame, layers: pd.DataFrame) -> list[str]:
     for lens, found in seen.groupby("lens", sort=False):
         places = ", ".join(f"{row.step} at L{row.first_layer:.0f}" for row in found.itertuples())
         lines.append(f"{lens} lens, first lasting layer: {places}.")
-        names = set(found["step"])
-        in_a_row = next((i for i, step in enumerate(STEPS) if step not in names), len(STEPS))
-        solid |= set(STEPS[: _beyond_doubt(in_a_row)])
-        loose |= names - set(STEPS[: _beyond_doubt(in_a_row)])
+        proven = set(STEPS[: _beyond_doubt(int(found["together"].notna().sum()))])
+        solid |= proven
+        loose |= set(found["step"]) - proven
     if loose - solid:
-        lines.append("A step that a lens shows without its neighbours fits a one-way push, not logic.")
+        lines.append(
+            "A step that is right at a layer where its neighbours are wrong fits a one-way push, not logic."
+        )
     hidden = [step for step in STEPS if step in solid - set(STEPS[: proven_steps(steps)])]
     if hidden:
         lines.append(
@@ -579,14 +736,14 @@ def _about_witnesses(witnesses: pd.DataFrame) -> str:
     tracked = tracked_layers(witnesses)
     if tracked.empty:
         return (
-            "Witness maps: no layer gets hops 2 and 3 right together, so there is no sign that the "
+            "Witness maps: no layer gets hops 2, 3 and 4 right together, so there is no sign that the "
             "statuses are worked out one after the other."
         )
     places = [
         f"{lens} lens, {words}: " + ", ".join(f"L{layer}" for layer in sorted(rows["layer"]))
         for (lens, words), rows in tracked.groupby(["lens", "words"], sort=False)
     ]
-    return f"Witness maps: hops 2 and 3 are both right at some layers ({'; '.join(places)})."
+    return f"Witness maps: hops 2, 3 and 4 are all right at some layers ({'; '.join(places)})."
 
 
 def _about_free_replies(free: pd.DataFrame) -> str:

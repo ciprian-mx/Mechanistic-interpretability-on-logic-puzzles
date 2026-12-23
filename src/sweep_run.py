@@ -7,8 +7,10 @@ Each prompt is read at two kinds of tokens:
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -80,6 +82,26 @@ class SweepReadings:
         return self.lens_names.index(name)
 
 
+def load_answer_readings(folder: str | Path) -> SweepReadings:
+    """Open a finished run again, without the model. Only the answer position is available.
+
+    ``folder`` must hold ``answers.csv``, ``readings_answer.npz`` and ``run_info.json``. The
+    readings at all other tokens are in ``readings.npz``, which is much larger.
+    """
+    folder = Path(folder)
+    info = json.loads((folder / "run_info.json").read_text(encoding="utf-8"))
+    with np.load(folder / "readings_answer.npz") as saved:
+        gap = saved["gap"]
+    return SweepReadings(
+        table=pd.read_csv(folder / "answers.csv"),
+        tail_gap=gap[..., None],
+        sentence_gap=np.zeros((*gap.shape, 0, 0)),
+        lens_names=["Plain", *info["lens_info"]],
+        word_pairs=[],
+        tail_tokens=info["tail_tokens"][-1:],
+    )
+
+
 def usable_word_pairs(tokenizer: Any, yes_no: YesNoTokens) -> dict[str, tuple[int, int]]:
     """Token ids of the word pairs; a pair is dropped if a word is not one token."""
     pairs = {"yes/no": (yes_no.yes_primary_id, yes_no.no_primary_id)}
@@ -135,6 +157,7 @@ def run_sweep(
             "id": [p.puzzle.id for p in prompts],
             "family": [p.family for p in prompts],
             "order": [p.order for p in prompts],
+            "accuser": [p.accuser for p in prompts],
             "answer_format": [p.answer_format for p in prompts],
             "depth": [p.depth for p in prompts],
             "edit": [p.edit for p in prompts],

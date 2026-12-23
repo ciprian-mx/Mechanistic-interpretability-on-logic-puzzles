@@ -117,13 +117,20 @@ def test_notebook_02_runs(model_folder, tmp_path):
     folder = tmp_path / "02_depth_sweep" / "pilot"
     saved = {path.name for path in folder.iterdir()}
     assert {"families.csv", "answers.csv", "readings.npz", "readings_answer.npz"} <= saved
-    assert {"story_weight.csv", "remark_control.csv", "steps_by_layer.csv"} <= saved
+    assert {
+        "story_weight.csv",
+        "remark_control.csv",
+        "control_by_position.csv",
+        "position_checks.csv",
+        "accusation_by_layer.csv",
+        "steps_by_layer.csv",
+    } <= saved
     assert {"free_answers.csv", "run_info.json"} <= saved
-    assert sum(name.endswith(".png") for name in saved) == 7
+    assert sum(name.endswith(".png") for name in saved) == 8
     info = json.loads((folder / "run_info.json").read_text(encoding="utf-8"))
     assert info["result"] in {"habit", "mention", "discount", "counting", "one hop", "multi-step"}
     assert "NEXT" in info["verdict"]
     printed = "".join(
         o.get("text", "") for cell in notebook.cells if cell.cell_type == "code" for o in cell.outputs
     )
-    assert "This was a pilot" in printed
+    assert "This is a PILOT run with 12 families" in printed and "This was only the PILOT" in printed
