@@ -30,7 +30,9 @@ Experiment 02 now asks how far the model gets on short chains (0 to 6 accusers),
 1. Push your latest changes: the notebook downloads the code from GitHub.
 2. Open the notebook in Colab and choose an L4 GPU (*Runtime → Change runtime type*).
 3. *Runtime → Run all*. The first run is a small pilot that checks that everything works.
-4. Change `RUN_MODE` to `"full"` in the settings cell, then *Runtime → Restart and run all*.
+4. Change `RUN_MODE` to `"full"` in the settings cell, then *Runtime → Restart session and run all*.
+
+After every push, open the notebook again from GitHub and restart the session. Otherwise Colab may still use the old notebook or the old code.
 
 Tables, figures and settings are saved in `results/<experiment>/<pilot or full>/` and copied to `MyDrive/argmech_results/`.
 

@@ -3,6 +3,8 @@
 import ast
 import json
 import re
+import subprocess
+import sys
 
 import nbformat
 import pytest
@@ -22,6 +24,18 @@ def test_notebook_is_clean(path):
         if cell.cell_type == "code":
             ast.parse(cell.source)
             assert not cell.outputs, f"{cell.id} has saved outputs; clear them before committing"
+
+
+@pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda path: path.stem)
+def test_setup_forgets_code_that_was_loaded_before(path):
+    """A Colab session that is still open must not go on with an older version of the code."""
+    setup = next(cell.source for cell in nbformat.read(path, as_version=4).cells if cell.id == "setup")
+    before = "import sys, types\nsys.modules['src.old_code'] = types.ModuleType('src.old_code')\n"
+    after = "\nassert 'src.old_code' not in sys.modules\nimport src.part_data"
+    done = subprocess.run(
+        [sys.executable, "-c", before + setup + after], cwd=ROOT, capture_output=True, text=True
+    )
+    assert done.returncode == 0, done.stderr
 
 
 @pytest.fixture(scope="module")
